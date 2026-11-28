@@ -1,0 +1,501 @@
+{
+  "session": "2026-11-16",
+  "dry_run": true,
+  "mode": "rebalance",
+  "kill_engaged": false,
+  "plan": {
+    "session": "2026-11-16",
+    "mode": "rebalance",
+    "rebalanced": true,
+    "desired_weights": {
+      "SH": 0.15
+    },
+    "orders": [
+      {
+        "symbol": "SH",
+        "side": "buy",
+        "qty": 4466,
+        "limit_price": 33.58,
+        "notional": 149968.28,
+        "intent": "hedge",
+        "sleeve": "hedge",
+        "reason": "hedge sleeve target 15.00% NAV",
+        "idempotency_key": "2026-11-16:SH:buy"
+      }
+    ],
+    "notes": [
+      "only 2 eligible ticker(s); standing down to cash rather than investing below the 3-ticker floor",
+      "no eligible momentum candidates; all cash",
+      "empty selection: all cash",
+      "risk-off: SH sized to 15.00% NAV (cap 15%, stop-budget 20.95% at 2.5x ATR 1.43%)",
+      "rebalance=yes drift=0.00% (limit 2.00%) membership_changed=False hedge_flip=True"
+    ],
+    "selection": {
+      "as_of": "2026-11-16",
+      "regime": {
+        "label": "risk-off",
+        "risk_on": false,
+        "instrument": "SPY",
+        "close": 739.95,
+        "sma": 759.2521,
+        "detail": "SPY close 739.95 at or below 100d SMA 759.25"
+      },
+      "candidates": [
+        {
+          "symbol": "SPY",
+          "score": -0.143518,
+          "vol20": 0.229476,
+          "ret20": -0.034613,
+          "ret60": -0.031255,
+          "price": 739.95,
+          "sma50": 763.5215,
+          "trend_ok": false,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "QQQ",
+          "score": -0.208542,
+          "vol20": 0.360333,
+          "ret20": -0.078804,
+          "ret60": -0.071485,
+          "price": 661.75,
+          "sma50": 716.5894,
+          "trend_ok": false,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "IWM",
+          "score": -0.158574,
+          "vol20": 0.257235,
+          "ret20": 0.006119,
+          "ret60": -0.087701,
+          "price": 272.94,
+          "sma50": 280.226,
+          "trend_ok": false,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "DIA",
+          "score": -0.081635,
+          "vol20": 0.2136,
+          "ret20": -0.006244,
+          "ret60": -0.028631,
+          "price": 515.68,
+          "sma50": 518.6353,
+          "trend_ok": false,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLK",
+          "score": -0.235341,
+          "vol20": 0.454979,
+          "ret20": -0.114003,
+          "ret60": -0.100147,
+          "price": 164.76,
+          "sma50": 186.6123,
+          "trend_ok": false,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLF",
+          "score": 0.166952,
+          "vol20": 0.216881,
+          "ret20": 0.056665,
+          "ret60": 0.015752,
+          "price": 58.18,
+          "sma50": 55.9323,
+          "trend_ok": true,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLE",
+          "score": -0.086602,
+          "vol20": 0.311081,
+          "ret20": -0.060619,
+          "ret60": 0.006739,
+          "price": 63.69,
+          "sma50": 64.9094,
+          "trend_ok": false,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLV",
+          "score": 0.357833,
+          "vol20": 0.209151,
+          "ret20": 0.069627,
+          "ret60": 0.080056,
+          "price": 187.88,
+          "sma50": 175.2594,
+          "trend_ok": true,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLI",
+          "score": -0.162526,
+          "vol20": 0.260244,
+          "ret20": -0.00612,
+          "ret60": -0.078473,
+          "price": 165.66,
+          "sma50": 168.6835,
+          "trend_ok": false,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLY",
+          "score": 0.064779,
+          "vol20": 0.274361,
+          "ret20": 0.032238,
+          "ret60": 0.003307,
+          "price": 118.15,
+          "sma50": 113.8475,
+          "trend_ok": true,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLP",
+          "score": 0.306438,
+          "vol20": 0.237816,
+          "ret20": 0.061805,
+          "ret60": 0.083946,
+          "price": 92.6,
+          "sma50": 85.7097,
+          "trend_ok": true,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLU",
+          "score": 0.410631,
+          "vol20": 0.128936,
+          "ret20": 0.066731,
+          "ret60": 0.039159,
+          "price": 44.12,
+          "sma50": 41.8583,
+          "trend_ok": true,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLB",
+          "score": -0.056817,
+          "vol20": 0.211561,
+          "ret20": 0.010206,
+          "ret60": -0.034247,
+          "price": 51.47,
+          "sma50": 50.864,
+          "trend_ok": true,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLRE",
+          "score": 0.134993,
+          "vol20": 0.191712,
+          "ret20": 0.061915,
+          "ret60": -0.010155,
+          "price": 44.25,
+          "sma50": 42.535,
+          "trend_ok": true,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "XLC",
+          "score": -0.147314,
+          "vol20": 0.229628,
+          "ret20": -0.029703,
+          "ret60": -0.037952,
+          "price": 106.82,
+          "sma50": 109.2155,
+          "trend_ok": false,
+          "eligible": false,
+          "reject_reason": "not defensive-eligible in risk-off"
+        },
+        {
+          "symbol": "TLT",
+          "score": -0.072048,
+          "vol20": 0.122319,
+          "ret20": 0.0032,
+          "ret60": -0.020826,
+          "price": 79.38,
+          "sma50": 79.7823,
+          "trend_ok": false,
+          "eligible": false,
+          "reject_reason": "price 79.38 below 50d SMA 79.78"
+        },
+        {
+          "symbol": "IEF",
+          "score": -0.086946,
+          "vol20": 0.071395,
+          "ret20": 0.005188,
+          "ret60": -0.017603,
+          "price": 90.24,
+          "sma50": 90.182,
+          "trend_ok": true,
+          "eligible": true,
+          "reject_reason": ""
+        },
+        {
+          "symbol": "GLD",
+          "score": -0.422583,
+          "vol20": 0.280226,
+          "ret20": -0.070479,
+          "ret60": -0.16636,
+          "price": 352.93,
+          "sma50": 379.8292,
+          "trend_ok": false,
+          "eligible": false,
+          "reject_reason": "price 352.93 below 50d SMA 379.83"
+        }
+      ],
+      "selected": [],
+      "padded": [],
+      "tickers": [],
+      "defensive_mode": true,
+      "notes": [
+        "only 2 eligible ticker(s); standing down to cash rather than investing below the 3-ticker floor",
+        "no eligible momentum candidates; all cash"
+      ]
+    },
+    "targets": {
+      "as_of": "2026-11-16",
+      "weights": {},
+      "gross": 0.0,
+      "estimated_vol": 0.0,
+      "cash_weight": 1.0,
+      "notes": [
+        "empty selection: all cash"
+      ]
+    },
+    "hedge": {
+      "active": true,
+      "weight": 0.15,
+      "symbol": "SH",
+      "disabled": false,
+      "disabled_reason": "",
+      "atr_pct": 0.014322,
+      "stop_budget_weight": 0.209473,
+      "notes": [
+        "risk-off: SH sized to 15.00% NAV (cap 15%, stop-budget 20.95% at 2.5x ATR 1.43%)"
+      ]
+    }
+  },
+  "gate": {
+    "orders": 1,
+    "approved": 0,
+    "vetoes": [
+      {
+        "symbol": "SH",
+        "checks": [
+          "O4",
+          "O6"
+        ]
+      }
+    ],
+    "plan_checks": [
+      {
+        "check": "P1",
+        "name": "hedge and equity ETFs are never held together",
+        "passed": true,
+        "detail": "hedge=True equity=[]",
+        "source": "internal"
+      },
+      {
+        "check": "P2",
+        "name": "at least 3 distinct tickers when invested",
+        "passed": true,
+        "detail": "0 distinct ticker(s) invested=False (hedge sleeve excluded)",
+        "source": "internal"
+      },
+      {
+        "check": "P3",
+        "name": "plan gross <= 100% NAV",
+        "passed": true,
+        "detail": "15.00%",
+        "source": "internal"
+      },
+      {
+        "check": "P4",
+        "name": "plan leaves cash >= 0",
+        "passed": true,
+        "detail": "850,031.72",
+        "source": "handbook"
+      }
+    ]
+  },
+  "monitor": {
+    "as_of": "2026-11-16",
+    "kill": false,
+    "halt": false,
+    "flatten": false,
+    "halve_gross": false,
+    "entries_blocked": false,
+    "gross_cap": null,
+    "disable_hedge": false,
+    "disable_hedge_reason": "",
+    "triggers": [
+      {
+        "trigger": "K_kill_file",
+        "name": "KILL file present",
+        "fired": false,
+        "detail": "False",
+        "action": "kill",
+        "source": "internal"
+      },
+      {
+        "trigger": "K_config_flag",
+        "name": "kill switch config flag",
+        "fired": false,
+        "detail": "False",
+        "action": "kill",
+        "source": "internal"
+      },
+      {
+        "trigger": "K_not_paper",
+        "name": "account is not paper",
+        "fired": false,
+        "detail": "paper",
+        "action": "kill",
+        "source": "handbook"
+      },
+      {
+        "trigger": "K_not_competition",
+        "name": "account is not the competition paper account",
+        "fired": false,
+        "detail": "US Margin Account [Paper Trading]",
+        "action": "kill",
+        "source": "handbook"
+      },
+      {
+        "trigger": "K_negative_cash",
+        "name": "cash is negative",
+        "fired": false,
+        "detail": "1,000,000.00",
+        "action": "kill",
+        "source": "internal"
+      },
+      {
+        "trigger": "K_ledger_mismatch",
+        "name": "broker positions differ from the ledger",
+        "fired": false,
+        "detail": "{}",
+        "action": "kill",
+        "source": "internal"
+      },
+      {
+        "trigger": "K_stale_quote",
+        "name": "quote older than the limit",
+        "fired": false,
+        "detail": "[]",
+        "action": "kill",
+        "source": "internal"
+      },
+      {
+        "trigger": "K_missing_bar",
+        "name": "missing daily bar",
+        "fired": false,
+        "detail": "[]",
+        "action": "kill",
+        "source": "internal"
+      },
+      {
+        "trigger": "K_order_errors",
+        "name": "order error burst",
+        "fired": false,
+        "detail": "0 errors",
+        "action": "kill",
+        "source": "internal"
+      },
+      {
+        "trigger": "M3",
+        "name": "drawdown halves gross",
+        "fired": false,
+        "detail": "0.00% from peak",
+        "action": "halve",
+        "source": "internal"
+      },
+      {
+        "trigger": "M4",
+        "name": "drawdown flattens and halts",
+        "fired": false,
+        "detail": "0.00% from peak",
+        "action": "kill",
+        "source": "internal"
+      },
+      {
+        "trigger": "M1",
+        "name": "daily loss blocks new entries",
+        "fired": false,
+        "detail": "0.00% today",
+        "action": "block",
+        "source": "internal"
+      },
+      {
+        "trigger": "M2",
+        "name": "daily loss flattens for the day",
+        "fired": false,
+        "detail": "0.00% today",
+        "action": "flatten",
+        "source": "internal"
+      },
+      {
+        "trigger": "M5",
+        "name": "3 consecutive stop-outs",
+        "fired": false,
+        "detail": "0 in a row",
+        "action": "block",
+        "source": "internal"
+      },
+      {
+        "trigger": "M7",
+        "name": "down more than the window limit while the benchmark is up",
+        "fired": false,
+        "detail": "portfolio 0.00% vs SPY +0.00%",
+        "action": "halt",
+        "source": "internal"
+      },
+      {
+        "trigger": "M8",
+        "name": "hedge sleeve cumulative loss",
+        "fired": false,
+        "detail": "0.00% of starting NAV",
+        "action": "disable_hedge",
+        "source": "internal"
+      }
+    ],
+    "stops": [],
+    "stop_exits": [],
+    "notes": []
+  },
+  "fills": [],
+  "account_before": {
+    "nav": 1000000.0,
+    "cash": 1000000.0
+  },
+  "account_after": {
+    "nav": 1000000.0,
+    "cash": 1000000.0
+  },
+  "notes": [
+    "rehearsal scope: US Margin Account [Paper Trading] (4866255), logs in logs/rehearsal; not a competition result",
+    "dry run: orders planned and gated, nothing sent",
+    "live: only the benchmark series is listed under bars_per_symbol"
+  ],
+  "source": "dry_run",
+  "broker": "moomoo",
+  "scope": "rehearsal",
+  "bars_per_symbol": {
+    "SPY": 400
+  },
+  "benchmark_trend": "risk_off"
+}

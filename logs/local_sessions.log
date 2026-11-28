@@ -1,0 +1,1445 @@
+[2026-11-17T10:00:07Z] Starting live monitor check at 5:00 ET...
+
+session 2026-11-17  mode=flatten  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=True  kill=True
+orders planned 2  approved 2  vetoed 0
+  sell SH       444 @     33.65  hedge/close
+  sell SGOV      49 @    100.48  core/close
+plan checks 4/4 passed
+  note: kill switch engaged
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T10:04:26Z] Live monitor check at 5:00 ET complete.
+[2026-11-17T11:15:44Z] Next local run: 06:15 ET (15-minute cadence).
+[2026-11-17T11:15:44Z] Starting live monitor check at 06:15 ET...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 284, in main
+    bars = broker.daily_bars([bench], LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 115, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 172, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 179, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 220, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 432, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 484, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 495, in _post
+    "Authorization": f"Bearer {self._access_token()}",
+                               ~~~~~~~~~~~~~~~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 599, in _access_token
+    self._token = self._refresh()
+                  ~~~~~~~~~~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 631, in _refresh
+    self.token_path.write_text(json.dumps(stored, indent=2), encoding="utf-8")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 809, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/pathlib/__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 1] Operation not permitted: '/Users/kaikeat/.qoder/moomoo-mcp/token.json'
+[2026-11-17T11:15:44Z] ERROR: monitor check at 06:15 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-17T11:15:54Z] Next local run: 06:15 ET (15-minute cadence).
+[2026-11-17T11:15:54Z] Starting live monitor check at 06:15 ET...
+
+session 2026-11-17  mode=rebalance  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 3  approved 0  vetoed 3
+  buy  SH       445 @     33.66  hedge/hedge
+  buy  IEF       55 @     90.48  padding/open
+  buy  SGOV      49 @    100.67  padding/open
+  veto SH ['A3', 'R3']
+  veto IEF ['A3']
+  veto SGOV ['A3', 'R3']
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T11:17:25Z] Live monitor check at 06:15 ET complete.
+[2026-11-17T11:17:25Z] Next local run: 06:30 ET (15-minute cadence).
+[2026-11-17T11:30:26Z] Starting live monitor check at 06:30 ET...
+
+session 2026-11-17  mode=rebalance  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 3  approved 1  vetoed 2
+  buy  SH       446 @     33.60  hedge/hedge
+  buy  IEF       55 @     90.45  padding/open
+  buy  SGOV      49 @    100.67  padding/open
+  veto SH ['R3']
+  veto SGOV ['R3']
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T11:32:16Z] Live monitor check at 06:30 ET complete.
+[2026-11-17T11:32:16Z] Next local run: 06:45 ET (15-minute cadence).
+[2026-11-17T11:45:17Z] Starting live monitor check at 06:45 ET...
+
+session 2026-11-17  mode=rebalance  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 2  approved 0  vetoed 2
+  buy  SH       446 @     33.55  hedge/hedge
+  buy  SGOV      49 @    100.67  padding/open
+  veto SH ['R3']
+  veto SGOV ['R3']
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T11:46:47Z] Live monitor check at 06:45 ET complete.
+[2026-11-17T11:46:47Z] Next local run: 07:00 ET (15-minute cadence).
+[2026-11-17T12:00:18Z] Starting live monitor check at 07:00 ET...
+
+session 2026-11-17  mode=rebalance  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 2  approved 0  vetoed 2
+  buy  SH       447 @     33.54  hedge/hedge
+  buy  SGOV      49 @    100.67  padding/open
+  veto SH ['R3']
+  veto SGOV ['R3']
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T12:01:50Z] Live monitor check at 07:00 ET complete.
+[2026-11-17T12:01:50Z] Next local run: 07:15 ET (15-minute cadence).
+[2026-11-17T12:15:20Z] Starting live monitor check at 07:15 ET...
+
+session 2026-11-17  mode=rebalance  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 2  approved 0  vetoed 2
+  buy  SH       446 @     33.57  hedge/hedge
+  buy  SGOV      49 @    100.67  padding/open
+  veto SH ['R3']
+  veto SGOV ['R3']
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T12:16:52Z] Live monitor check at 07:15 ET complete.
+[2026-11-17T12:16:52Z] Next local run: 07:30 ET (15-minute cadence).
+[2026-11-17T12:30:22Z] Starting live monitor check at 07:30 ET...
+
+session 2026-11-17  mode=rebalance  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 2  approved 0  vetoed 2
+  buy  SH       446 @     33.57  hedge/hedge
+  buy  SGOV      49 @    100.67  padding/open
+  veto SH ['R3']
+  veto SGOV ['R3']
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T12:31:53Z] Live monitor check at 07:30 ET complete.
+[2026-11-17T12:31:53Z] Next local run: 07:45 ET (15-minute cadence).
+[2026-11-17T12:42:39Z] Next local run: 07:45 ET (15-minute cadence).
+[2026-11-17T12:45:09Z] Starting live monitor check at 07:45 ET...
+
+session 2026-11-17  mode=rebalance  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 2  approved 2  vetoed 0
+  buy  SH       446 @     33.59  hedge/hedge
+  buy  SGOV      49 @    100.67  padding/open
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T12:52:07Z] Live monitor check at 07:45 ET complete.
+[2026-11-17T12:52:07Z] Next local run: 08:00 ET (15-minute cadence).
+[2026-11-17T13:00:08Z] Starting live monitor check at 08:00 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T13:01:39Z] Live monitor check at 08:00 ET complete.
+[2026-11-17T13:01:39Z] Next local run: 08:15 ET (15-minute cadence).
+[2026-11-17T13:15:09Z] Starting live monitor check at 08:15 ET...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 284, in main
+    bars = broker.daily_bars([bench], LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 115, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 176, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 183, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 224, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 493, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 550, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 561, in _post
+    "Authorization": f"Bearer {self._access_token()}",
+                               ~~~~~~~~~~~~~~~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 665, in _access_token
+    self._token = self._refresh()
+                  ~~~~~~~~~~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 676, in _refresh
+    raise MoomooMcpError("the Moomoo token expired and carries no refresh token; re-authorise")
+broker.moomoo_mcp_client.MoomooMcpError: the Moomoo token expired and carries no refresh token; re-authorise
+[2026-11-17T13:15:10Z] ERROR: monitor check at 08:15 ET failed because Moomoo authentication appears invalid or expired. Run: python -m tools.moomoo_auth --status
+[2026-11-17T13:17:29Z] Next local run: 08:30 ET (15-minute cadence).
+[2026-11-17T13:30:29Z] Starting live monitor check at 08:30 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T13:32:00Z] Live monitor check at 08:30 ET complete.
+[2026-11-17T13:32:00Z] Next local run: 08:45 ET (15-minute cadence).
+[2026-11-17T13:45:01Z] Starting pre-market-08:45 session...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+[2026-11-17T13:46:32Z] pre-market-08:45 session complete.
+[2026-11-17T13:46:32Z] Next local run: 09:00 ET (15-minute cadence).
+[2026-11-17T13:46:39Z] Next local run: 09:00 ET (15-minute cadence).
+[2026-11-17T14:00:10Z] Starting live monitor check at 09:00 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: SLACK_WEBHOOK_URL not set; message not posted
+[2026-11-17T14:01:41Z] Live monitor check at 09:00 ET complete.
+[2026-11-17T14:01:41Z] Next local run: 09:15 ET (15-minute cadence).
+[2026-11-17T14:15:11Z] Starting live monitor check at 09:15 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: SLACK_WEBHOOK_URL not set; message not posted
+[2026-11-17T14:16:43Z] Live monitor check at 09:15 ET complete.
+[2026-11-17T14:16:43Z] Next local run: 09:30 ET (15-minute cadence).
+[2026-11-17T14:30:14Z] Starting live monitor check at 09:30 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: SLACK_WEBHOOK_URL not set; message not posted
+[2026-11-17T14:31:45Z] Live monitor check at 09:30 ET complete.
+[2026-11-17T14:31:45Z] Next local run: 09:45 ET (15-minute cadence).
+[2026-11-17T14:45:15Z] Starting live monitor check at 09:45 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: SLACK_WEBHOOK_URL not set; message not posted
+[2026-11-17T14:46:48Z] Live monitor check at 09:45 ET complete.
+[2026-11-17T14:46:48Z] Next local run: 10:00 ET (15-minute cadence).
+[2026-11-17T15:00:18Z] Starting rebalance-10:00 session...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: SLACK_WEBHOOK_URL not set; message not posted
+[2026-11-17T15:01:49Z] rebalance-10:00 session complete.
+[2026-11-17T15:01:49Z] Next local run: 10:15 ET (15-minute cadence).
+[2026-11-17T15:15:20Z] Starting live monitor check at 10:15 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: SLACK_WEBHOOK_URL not set; message not posted
+[2026-11-17T15:16:51Z] Live monitor check at 10:15 ET complete.
+[2026-11-17T15:16:51Z] Next local run: 10:30 ET (15-minute cadence).
+[2026-11-17T15:30:21Z] Starting live monitor check at 10:30 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: SLACK_WEBHOOK_URL not set; message not posted
+[2026-11-17T15:31:52Z] Live monitor check at 10:30 ET complete.
+[2026-11-17T15:31:52Z] Next local run: 10:45 ET (15-minute cadence).
+[2026-11-17T15:45:23Z] Starting live monitor check at 10:45 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-17T15:46:55Z] Live monitor check at 10:45 ET complete.
+[2026-11-17T15:46:55Z] Next local run: 11:00 ET (15-minute cadence).
+[2026-11-17T16:00:26Z] Starting live monitor check at 11:00 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-17T16:02:13Z] Live monitor check at 11:00 ET complete.
+[2026-11-17T16:02:13Z] Next local run: 11:15 ET (15-minute cadence).
+[2026-11-17T16:15:13Z] Starting live monitor check at 11:15 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-17T16:17:27Z] Live monitor check at 11:15 ET complete.
+[2026-11-17T16:17:27Z] Next local run: 11:30 ET (15-minute cadence).
+[2026-11-17T16:30:27Z] Starting live monitor check at 11:30 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-17T16:31:58Z] Live monitor check at 11:30 ET complete.
+[2026-11-17T16:31:58Z] Next local run: 11:45 ET (15-minute cadence).
+[2026-11-17T16:45:29Z] Starting live monitor check at 11:45 ET...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 284, in main
+    bars = broker.daily_bars([bench], LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 115, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 176, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 183, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 224, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 493, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 550, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 584, in _post
+    raise MoomooMcpError(f"MCP unreachable: {exc.reason}") from None
+broker.moomoo_mcp_client.MoomooMcpError: MCP unreachable: _ssl.c:1063: The handshake operation timed out
+slack: posted
+[2026-11-17T16:48:42Z] ERROR: monitor check at 11:45 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-17T16:50:00Z] Next local run: 12:00 ET (15-minute cadence).
+[2026-11-17T17:00:01Z] Starting live monitor check at 12:00 ET...
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1321, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1367, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1413, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1362, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1122, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1066, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1508, in connect
+    self.sock = self._context.wrap_socket(self.sock,
+                ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+                                          server_hostname=server_hostname)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 455, in wrap_socket
+    return self.sslsocket_class._create(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sock=sock,
+        ^^^^^^^^^^
+    ...<5 lines>...
+        session=session
+        ^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 1076, in _create
+    self.do_handshake()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 1372, in do_handshake
+    self._sslobj.do_handshake()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+TimeoutError: _ssl.c:1063: The handshake operation timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 284, in main
+    bars = broker.daily_bars([bench], LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 115, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 176, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 183, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 224, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 493, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 550, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 569, in _post
+    self._initialize(headers)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 602, in _initialize
+    with urllib.request.urlopen(request, timeout=self.timeout) as response:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1369, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1324, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>
+slack: post failed: TimeoutError
+[2026-11-17T17:01:16Z] ERROR: monitor check at 12:00 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-17T17:01:56Z] Next local run: 12:15 ET (15-minute cadence).
+[2026-11-17T17:15:27Z] Starting live monitor check at 12:15 ET...
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1321, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1367, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1413, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1362, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1122, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1066, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1508, in connect
+    self.sock = self._context.wrap_socket(self.sock,
+                ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+                                          server_hostname=server_hostname)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 455, in wrap_socket
+    return self.sslsocket_class._create(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sock=sock,
+        ^^^^^^^^^^
+    ...<5 lines>...
+        session=session
+        ^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 1076, in _create
+    self.do_handshake()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 1372, in do_handshake
+    self._sslobj.do_handshake()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+TimeoutError: _ssl.c:1063: The handshake operation timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 284, in main
+    bars = broker.daily_bars([bench], LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 115, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 176, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 183, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 224, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 493, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 550, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 569, in _post
+    self._initialize(headers)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 602, in _initialize
+    with urllib.request.urlopen(request, timeout=self.timeout) as response:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1369, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1324, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>
+slack: posted
+[2026-11-17T17:16:31Z] ERROR: monitor check at 12:15 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-17T17:28:22Z] Next local run: 12:30 ET (15-minute cadence).
+[2026-11-17T17:30:22Z] Starting live monitor check at 12:30 ET...
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1321, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1367, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1413, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1362, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1122, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1066, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1508, in connect
+    self.sock = self._context.wrap_socket(self.sock,
+                ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+                                          server_hostname=server_hostname)
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 455, in wrap_socket
+    return self.sslsocket_class._create(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sock=sock,
+        ^^^^^^^^^^
+    ...<5 lines>...
+        session=session
+        ^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 1076, in _create
+    self.do_handshake()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 1372, in do_handshake
+    self._sslobj.do_handshake()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+TimeoutError: _ssl.c:1063: The handshake operation timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 284, in main
+    bars = broker.daily_bars([bench], LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 115, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 176, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 183, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 224, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 493, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 550, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 569, in _post
+    self._initialize(headers)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 607, in _initialize
+    self._post_jsonrpc_notification("notifications/initialized")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 623, in _post_jsonrpc_notification
+    with urllib.request.urlopen(request, timeout=self.timeout) as response:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1369, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1324, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error _ssl.c:1063: The handshake operation timed out>
+slack: posted
+[2026-11-17T17:31:34Z] ERROR: monitor check at 12:30 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-17T19:15:55Z] Next local run: 14:15 ET (15-minute cadence).
+[2026-11-17T19:15:55Z] Starting live monitor check at 14:15 ET...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 284, in main
+    bars = broker.daily_bars([bench], LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 115, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 176, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 183, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 224, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 493, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 550, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 570, in _post
+    return self._post(body)
+           ~~~~~~~~~~^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 584, in _post
+    raise MoomooMcpError(f"MCP unreachable: {exc.reason}") from None
+broker.moomoo_mcp_client.MoomooMcpError: MCP unreachable: _ssl.c:1063: The handshake operation timed out
+slack: posted
+[2026-11-17T19:18:19Z] ERROR: monitor check at 14:15 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-17T19:48:10Z] Next local run: 15:00 ET (15-minute cadence).
+[2026-11-17T20:00:10Z] Starting live monitor check at 15:00 ET...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 284, in main
+    bars = broker.daily_bars([bench], LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 115, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 178, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 185, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 226, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 495, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 552, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 571, in _post
+    self._initialize(headers)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 626, in _initialize
+    self._post_jsonrpc_notification("notifications/initialized")
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 642, in _post_jsonrpc_notification
+    with self._urlopen(request) as response:
+         ~~~~~~~~~~~~~^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 598, in _urlopen
+    return urllib.request.urlopen(request, timeout=timeout or self.timeout)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 487, in open
+    response = self._open(req, data)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 464, in _call_chain
+    result = func(*args)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1369, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/request.py", line 1325, in do_open
+    r = h.getresponse()
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 1459, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 336, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 297, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+slack: posted
+[2026-11-17T20:02:42Z] ERROR: monitor check at 15:00 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-17T20:31:38Z] Next local run: 15:45 ET (15-minute cadence).
+[2026-11-17T20:45:09Z] Starting live monitor check at 15:45 ET...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 284, in main
+    bars = broker.daily_bars([bench], LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 115, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 178, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 185, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 226, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 495, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 552, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 572, in _post
+    return self._post(body)
+           ~~~~~~~~~~^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 580, in _post
+    raw = response.read().decode()
+          ~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 500, in read
+    s = self._safe_read(self.length)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/http/client.py", line 648, in _safe_read
+    data = self.fp.read(cursize)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.5/Frameworks/Python.framework/Versions/3.14/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+slack: post failed: TimeoutError
+[2026-11-17T20:50:19Z] ERROR: monitor check at 15:45 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-17T23:11:50Z] Next local run: 18:15 ET (15-minute cadence).
+[2026-11-17T23:15:20Z] Starting live monitor check at 18:15 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-17T23:26:54Z] Live monitor check at 18:15 ET complete.
+[2026-11-17T23:26:54Z] Next local run: 18:30 ET (15-minute cadence).
+[2026-11-17T23:30:24Z] Starting live monitor check at 18:30 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-17T23:31:55Z] Live monitor check at 18:30 ET complete.
+[2026-11-17T23:31:55Z] Next local run: 18:45 ET (15-minute cadence).
+[2026-11-17T23:45:26Z] Starting live monitor check at 18:45 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-17T23:46:58Z] Live monitor check at 18:45 ET complete.
+[2026-11-17T23:46:58Z] Next local run: 19:00 ET (15-minute cadence).
+[2026-11-18T00:00:29Z] Starting live monitor check at 19:00 ET...
+
+session 2026-11-17  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T00:02:00Z] Live monitor check at 19:00 ET complete.
+[2026-11-18T00:02:00Z] Next local run: 19:15 ET (15-minute cadence).
+[2026-11-18T01:36:59Z] waiter: armed for 2026-11-18 and 2026-11-19 at 04:55 ET
+[2026-11-18T01:37:19Z] waiter: armed for 2026-11-18 and 2026-11-19 at 04:55 ET
+[2026-11-18T09:55:13Z] waiter: started scheduler PID 33136 for 2026-11-18
+[2026-11-18T09:55:13Z] Next local run: 05:00 ET (15-minute cadence).
+[2026-11-18T10:00:13Z] Starting live monitor check at 05:00 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T10:01:45Z] Live monitor check at 05:00 ET complete.
+[2026-11-18T10:01:45Z] Next local run: 05:15 ET (15-minute cadence).
+[2026-11-18T10:15:15Z] Starting live monitor check at 05:15 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T10:17:16Z] Live monitor check at 05:15 ET complete.
+[2026-11-18T10:17:16Z] Next local run: 05:30 ET (15-minute cadence).
+[2026-11-18T10:30:17Z] Starting live monitor check at 05:30 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T10:31:48Z] Live monitor check at 05:30 ET complete.
+[2026-11-18T10:31:48Z] Next local run: 05:45 ET (15-minute cadence).
+[2026-11-18T10:36:31Z] operator: paused for the day (laptop shutdown); scheduler and waiter stopped
+[2026-11-18T11:10:18Z] waiter: armed for 2026-11-18 and 2026-11-19 at 04:55 ET (resumed after pause)
+[2026-11-18T11:10:18Z] waiter: started scheduler PID 40306 for 2026-11-18
+[2026-11-18T11:10:18Z] Next local run: 06:15 ET (15-minute cadence).
+[2026-11-18T11:15:18Z] Starting live monitor check at 06:15 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T11:16:49Z] Live monitor check at 06:15 ET complete.
+[2026-11-18T11:16:49Z] Next local run: 06:30 ET (15-minute cadence).
+[2026-11-18T11:30:20Z] Starting live monitor check at 06:30 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T11:31:51Z] Live monitor check at 06:30 ET complete.
+[2026-11-18T11:31:51Z] Next local run: 06:45 ET (15-minute cadence).
+[2026-11-18T11:45:22Z] Starting live monitor check at 06:45 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T11:47:16Z] Live monitor check at 06:45 ET complete.
+[2026-11-18T11:47:16Z] Next local run: 07:00 ET (15-minute cadence).
+[2026-11-18T12:00:17Z] Starting live monitor check at 07:00 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T12:01:48Z] Live monitor check at 07:00 ET complete.
+[2026-11-18T12:01:48Z] Next local run: 07:15 ET (15-minute cadence).
+[2026-11-18T12:15:18Z] Starting live monitor check at 07:15 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T12:16:50Z] Live monitor check at 07:15 ET complete.
+[2026-11-18T12:16:50Z] Next local run: 07:30 ET (15-minute cadence).
+[2026-11-18T12:30:20Z] Starting live monitor check at 07:30 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T12:31:52Z] Live monitor check at 07:30 ET complete.
+[2026-11-18T12:31:52Z] Next local run: 07:45 ET (15-minute cadence).
+[2026-11-18T12:45:22Z] Starting live monitor check at 07:45 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T12:47:37Z] Live monitor check at 07:45 ET complete.
+[2026-11-18T12:47:37Z] Next local run: 08:00 ET (15-minute cadence).
+[2026-11-18T13:00:07Z] Starting live monitor check at 08:00 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T13:01:39Z] Live monitor check at 08:00 ET complete.
+[2026-11-18T13:01:39Z] Next local run: 08:15 ET (15-minute cadence).
+[2026-11-18T13:15:10Z] Starting live monitor check at 08:15 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T13:16:41Z] Live monitor check at 08:15 ET complete.
+[2026-11-18T13:16:41Z] Next local run: 08:30 ET (15-minute cadence).
+[2026-11-18T13:30:12Z] Starting live monitor check at 08:30 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T13:31:44Z] Live monitor check at 08:30 ET complete.
+[2026-11-18T13:31:44Z] Next local run: 08:45 ET (15-minute cadence).
+[2026-11-18T13:45:15Z] Starting pre-market-08:45 session...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T13:46:46Z] pre-market-08:45 session complete.
+[2026-11-18T13:46:46Z] Next local run: 09:00 ET (15-minute cadence).
+[2026-11-18T14:00:17Z] Starting live monitor check at 09:00 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T14:01:48Z] Live monitor check at 09:00 ET complete.
+[2026-11-18T14:01:48Z] Next local run: 09:15 ET (15-minute cadence).
+[2026-11-18T14:15:19Z] Starting live monitor check at 09:15 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T14:16:50Z] Live monitor check at 09:15 ET complete.
+[2026-11-18T14:16:50Z] Next local run: 09:30 ET (15-minute cadence).
+[2026-11-18T14:30:21Z] Starting live monitor check at 09:30 ET...
+
+session 2026-11-18  mode=rebalance  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 4  approved 4  vetoed 0
+  sell SGOV       5 @    100.50  padding/close
+  sell SH        47 @     33.78  hedge/close
+  buy  IEF       94 @     90.57  core/open
+  buy  TLT      169 @     79.94  core/open
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T14:32:45Z] Live monitor check at 09:30 ET complete.
+[2026-11-18T14:32:45Z] Next local run: 09:45 ET (15-minute cadence).
+[2026-11-18T14:45:16Z] Starting live monitor check at 09:45 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T14:46:47Z] Live monitor check at 09:45 ET complete.
+[2026-11-18T14:46:47Z] Next local run: 10:00 ET (15-minute cadence).
+[2026-11-18T15:00:18Z] Starting rebalance-10:00 session...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T15:01:50Z] rebalance-10:00 session complete.
+[2026-11-18T15:01:50Z] Next local run: 10:15 ET (15-minute cadence).
+[2026-11-18T15:15:20Z] Starting live monitor check at 10:15 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T15:16:52Z] Live monitor check at 10:15 ET complete.
+[2026-11-18T15:16:52Z] Next local run: 10:30 ET (15-minute cadence).
+[2026-11-18T15:30:22Z] Starting live monitor check at 10:30 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T15:31:54Z] Live monitor check at 10:30 ET complete.
+[2026-11-18T15:31:54Z] Next local run: 10:45 ET (15-minute cadence).
+[2026-11-18T15:45:24Z] Starting live monitor check at 10:45 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T15:46:55Z] Live monitor check at 10:45 ET complete.
+[2026-11-18T15:46:55Z] Next local run: 11:00 ET (15-minute cadence).
+[2026-11-18T16:00:26Z] Starting live monitor check at 11:00 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T16:01:57Z] Live monitor check at 11:00 ET complete.
+[2026-11-18T16:01:57Z] Next local run: 11:15 ET (15-minute cadence).
+[2026-11-18T16:15:28Z] Starting live monitor check at 11:15 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T16:16:59Z] Live monitor check at 11:15 ET complete.
+[2026-11-18T16:16:59Z] Next local run: 11:30 ET (15-minute cadence).
+[2026-11-18T16:30:00Z] Starting live monitor check at 11:30 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T16:31:31Z] Live monitor check at 11:30 ET complete.
+[2026-11-18T16:31:31Z] Next local run: 11:45 ET (15-minute cadence).
+[2026-11-18T16:45:01Z] Starting live monitor check at 11:45 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T16:46:32Z] Live monitor check at 11:45 ET complete.
+[2026-11-18T16:46:33Z] Next local run: 12:00 ET (15-minute cadence).
+[2026-11-18T17:00:03Z] Starting live monitor check at 12:00 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T17:01:34Z] Live monitor check at 12:00 ET complete.
+[2026-11-18T17:01:35Z] Next local run: 12:15 ET (15-minute cadence).
+[2026-11-18T17:15:05Z] Starting live monitor check at 12:15 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T17:16:37Z] Live monitor check at 12:15 ET complete.
+[2026-11-18T17:16:37Z] Next local run: 12:30 ET (15-minute cadence).
+[2026-11-18T17:30:07Z] Starting live monitor check at 12:30 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T17:31:39Z] Live monitor check at 12:30 ET complete.
+[2026-11-18T17:31:39Z] Next local run: 12:45 ET (15-minute cadence).
+[2026-11-18T17:45:09Z] Starting live monitor check at 12:45 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T17:46:41Z] Live monitor check at 12:45 ET complete.
+[2026-11-18T17:46:41Z] Next local run: 13:00 ET (15-minute cadence).
+[2026-11-18T18:00:11Z] Starting live monitor check at 13:00 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T18:01:43Z] Live monitor check at 13:00 ET complete.
+[2026-11-18T18:01:43Z] Next local run: 13:15 ET (15-minute cadence).
+[2026-11-18T18:15:13Z] Starting live monitor check at 13:15 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T18:16:45Z] Live monitor check at 13:15 ET complete.
+[2026-11-18T18:16:45Z] Next local run: 13:30 ET (15-minute cadence).
+[2026-11-18T18:30:15Z] Starting live monitor check at 13:30 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T18:31:47Z] Live monitor check at 13:30 ET complete.
+[2026-11-18T18:31:47Z] Next local run: 13:45 ET (15-minute cadence).
+[2026-11-18T18:45:17Z] Starting live monitor check at 13:45 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T18:46:50Z] Live monitor check at 13:45 ET complete.
+[2026-11-18T18:46:50Z] Next local run: 14:00 ET (15-minute cadence).
+[2026-11-18T19:00:20Z] Starting live monitor check at 14:00 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T19:01:51Z] Live monitor check at 14:00 ET complete.
+[2026-11-18T19:01:51Z] Next local run: 14:15 ET (15-minute cadence).
+[2026-11-18T19:15:22Z] Starting live monitor check at 14:15 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T19:16:54Z] Live monitor check at 14:15 ET complete.
+[2026-11-18T19:16:54Z] Next local run: 14:30 ET (15-minute cadence).
+[2026-11-18T19:30:24Z] Starting live monitor check at 14:30 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T19:31:56Z] Live monitor check at 14:30 ET complete.
+[2026-11-18T19:31:56Z] Next local run: 14:45 ET (15-minute cadence).
+[2026-11-18T19:45:26Z] Starting live monitor check at 14:45 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T19:46:58Z] Live monitor check at 14:45 ET complete.
+[2026-11-18T19:46:58Z] Next local run: 15:00 ET (15-minute cadence).
+[2026-11-18T20:00:28Z] Starting live monitor check at 15:00 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T20:02:00Z] Live monitor check at 15:00 ET complete.
+[2026-11-18T20:02:00Z] Next local run: 15:15 ET (15-minute cadence).
+[2026-11-18T20:15:00Z] Starting live monitor check at 15:15 ET...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 287, in main
+    result = session.run()
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/runner.py", line 199, in run
+    market = self._market(account, self.cfg.trading_symbols, now_et)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/runner.py", line 149, in _market
+    bars = self.broker.daily_bars(symbols, LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 117, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 178, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 185, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 226, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 495, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 555, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 591, in _post
+    raise MoomooMcpError(f"MCP unreachable: {exc.reason}") from None
+broker.moomoo_mcp_client.MoomooMcpError: MCP unreachable: _ssl.c:1063: The handshake operation timed out
+slack: posted
+[2026-11-18T20:27:02Z] ERROR: monitor check at 15:15 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-18T20:27:02Z] waiter: scheduler PID 40306 for 2026-11-18 exited with status 1
+[2026-11-18T22:55:46Z] Next local run: 18:00 ET (15-minute cadence).
+[2026-11-18T22:55:49Z] restart: scheduler PID 15623 restarted after the 15:15 ET MCP handshake timeout; 16:15 and 16:30 slots were missed
+[2026-11-18T23:00:16Z] Starting live monitor check at 18:00 ET...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 287, in main
+    result = session.run()
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/runner.py", line 199, in run
+    market = self._market(account, self.cfg.trading_symbols, now_et)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/runner.py", line 149, in _market
+    bars = self.broker.daily_bars(symbols, LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 117, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 178, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 185, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 226, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 495, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 555, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 591, in _post
+    raise MoomooMcpError(f"MCP unreachable: {exc.reason}") from None
+broker.moomoo_mcp_client.MoomooMcpError: MCP unreachable: _ssl.c:1063: The handshake operation timed out
+slack: posted
+[2026-11-18T23:11:59Z] ERROR: monitor check at 18:00 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-18T23:29:13Z] Next local run: 18:30 ET (15-minute cadence).
+[2026-11-18T23:29:16Z] restart: scheduler PID 18648 restarted after the 18:00 ET MCP handshake timeout; 30 TLS handshakes to mcp.moomoo.com passed at 18:30 ET
+[2026-11-18T23:30:13Z] Starting live monitor check at 18:30 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T23:31:45Z] Live monitor check at 18:30 ET complete.
+[2026-11-18T23:31:45Z] Next local run: 18:45 ET (15-minute cadence).
+[2026-11-18T23:45:15Z] Starting live monitor check at 18:45 ET...
+
+session 2026-11-18  mode=noop  dry_run=False  broker=moomoo
+regime risk_off  gross_cap=None  halt=False  kill=False
+orders planned 0  approved 0  vetoed 0
+plan checks 4/4 passed
+  note: live: only the benchmark series is listed under bars_per_symbol
+
+slack: posted
+[2026-11-18T23:46:48Z] Live monitor check at 18:45 ET complete.
+[2026-11-18T23:46:48Z] Next local run: 19:00 ET (15-minute cadence).
+[2026-11-19T00:01:18Z] Starting live monitor check at 19:00 ET...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 354, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/Users/kaikeat/Desktop/moomoo agent/tools/run_session.py", line 287, in main
+    result = session.run()
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/runner.py", line 199, in run
+    market = self._market(account, self.cfg.trading_symbols, now_et)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/runner.py", line 149, in _market
+    bars = self.broker.daily_bars(symbols, LOOKBACK_SESSIONS)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp.py", line 117, in daily_bars
+    payload = self.call(tool, {"symbol": symbol, "limit": lookback_sessions})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 178, in __call__
+    return self.call(tool, arguments)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 185, in call
+    return handler(arguments or {})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 226, in _daily_bars
+    payload = self._tool(
+        Capability.DAILY_BARS,
+        {"symbol": code, "ktype": 2, "num": want, "end": end.isoformat()},
+    )
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 495, in _tool
+    result = self._rpc("tools/call", {"name": name, "arguments": arguments})
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 555, in _rpc
+    reply = self._post(body)
+  File "/Users/kaikeat/Desktop/moomoo agent/broker/moomoo_mcp_client.py", line 591, in _post
+    raise MoomooMcpError(f"MCP unreachable: {exc.reason}") from None
+broker.moomoo_mcp_client.MoomooMcpError: MCP unreachable: [Errno 8] nodename nor servname provided, or not known
+slack: post failed: URLError
+[2026-11-19T00:04:43Z] ERROR: monitor check at 19:00 ET failed with exit status 1. Review logs/local_sessions.log for details.
+[2026-11-19T01:37:43Z] operator: cutover started; waiter and scheduler stopped; the cloud store becomes authoritative after the import

@@ -1,0 +1,11 @@
+{
+ "quotes": "quote_market_snapshot",
+ "daily_bars": "quote_history_kline",
+ "account": "sim_trade_cash_info",
+ "positions": "sim_trade_position_list",
+ "place_order": "sim_trade_input_order",
+ "cancel_order": "sim_trade_cancel_order",
+ "open_orders": "sim_trade_history_order_list",
+ "news": "news_search",
+ "economic_calendar": "quote_economic_calendar_hot"
+}

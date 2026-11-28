@@ -1,0 +1,37 @@
+{
+  "positions": [
+    {
+      "avg_price": 90.45,
+      "pnl": 32.78,
+      "price": 90.67,
+      "qty": 149,
+      "symbol": "IEF",
+      "value": 13509.83
+    },
+    {
+      "avg_price": 100.571,
+      "pnl": 1.28,
+      "price": 100.6,
+      "qty": 44,
+      "symbol": "SGOV",
+      "value": 4426.4
+    },
+    {
+      "avg_price": 33.51,
+      "pnl": 195.51,
+      "price": 34.0,
+      "qty": 399,
+      "symbol": "SH",
+      "value": 13566.0
+    },
+    {
+      "avg_price": 79.864,
+      "pnl": 60.16,
+      "price": 80.22,
+      "qty": 169,
+      "symbol": "TLT",
+      "value": 13557.18
+    }
+  ],
+  "ts": "2026-11-18T18:45:16-05:00"
+}

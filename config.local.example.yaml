@@ -1,0 +1,20 @@
+# Copy to config.local.yaml to run live sessions from this checkout.
+#
+# config.local.yaml is gitignored: it is the one place account ids may live on disk, and it
+# must never be committed. Environment variables win over this file, so a cloud run can be
+# configured without any file at all (MOOMOO_ACC_ID, MOOMOO_REHEARSAL_ACC_ID).
+#
+# Nothing else belongs here. A strategy parameter, threshold or universe member in this file
+# would make the committed config a lie, so settings.validate() still runs on the merged
+# result and the operator decision log is the only route to a risk change.
+#
+#   cp config.local.example.yaml config.local.yaml
+#   # fill in the two ids below, then: python -m tools.run_session --broker moomoo
+#
+# Find the ids with `python -m tools.moomoo_auth --status` once the grant carries trade:write.
+
+moomoo:
+  acc_id: ""
+
+account:
+  rehearsal_account_id: ""

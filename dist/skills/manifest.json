@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "note": "Upload each zip, then replace the null QCA fields with the returned id and immutable version before binding an agent.",
+  "skills": [
+    {
+      "name": "audit-risk-gate",
+      "version": "1.1.0",
+      "archive": "dist/skills/audit-risk-gate-v1.1.0.zip",
+      "sha256": "3cd936c9e93d0b879e2313d5bf01421f08909b81ccc0d16f51a7f27d389d45b4",
+      "files": [
+        "audit-risk-gate/SKILL.md"
+      ],
+      "qca_skill_id": "skill_00vr7z8xm251dhu9tgpv",
+      "qca_version": "1795668200407177"
+    },
+    {
+      "name": "diagnose-performance",
+      "version": "1.1.0",
+      "archive": "dist/skills/diagnose-performance-v1.1.0.zip",
+      "sha256": "5b57e5672db058d41af474492901dd61261f760d64c2944c15b081831d9e13cc",
+      "files": [
+        "diagnose-performance/SKILL.md"
+      ],
+      "qca_skill_id": "skill_00vr7z935to1tvf5ycjx",
+      "qca_version": "1795668234594954"
+    },
+    {
+      "name": "kill-switch-drill",
+      "version": "1.1.0",
+      "archive": "dist/skills/kill-switch-drill-v1.1.0.zip",
+      "sha256": "b019c3ea78062931e45c9859adc61e3e0ec6c17ae2f2f63571ae635a360ee89f",
+      "files": [
+        "kill-switch-drill/SKILL.md"
+      ],
+      "qca_skill_id": "skill_00vr7z99r15a9rps1lzr",
+      "qca_version": "1795668234735773"
+    },
+    {
+      "name": "reconcile-ledger",
+      "version": "1.1.0",
+      "archive": "dist/skills/reconcile-ledger-v1.1.0.zip",
+      "sha256": "d4ddef895efbf4b269f243dd54a4d0df86bc469d35dde4582fdee9600bfc771b",
+      "files": [
+        "reconcile-ledger/SKILL.md"
+      ],
+      "qca_skill_id": "skill_00vr7z9eyd43k27da44l",
+      "qca_version": "1795668234897581"
+    },
+    {
+      "name": "refresh-dashboard",
+      "version": "1.1.0",
+      "archive": "dist/skills/refresh-dashboard-v1.1.0.zip",
+      "sha256": "4c1278a8ded91b9caa7445f1b30a2ef75c8361b991aa6a5aa958c5619b28b7d8",
+      "files": [
+        "refresh-dashboard/SKILL.md"
+      ],
+      "qca_skill_id": "skill_00vr7z9kn3qiplc6cayh",
+      "qca_version": "1795668235065826"
+    },
+    {
+      "name": "research-hypothesis",
+      "version": "1.1.0",
+      "archive": "dist/skills/research-hypothesis-v1.1.0.zip",
+      "sha256": "7865d7128180d2224ab6b0807ad9c92a3fbf154ae7612831fdaac9cf1dee3c6b",
+      "files": [
+        "research-hypothesis/SKILL.md"
+      ],
+      "qca_skill_id": "skill_00vr7z9pzd7up91w6ty1",
+      "qca_version": "1795668235236550"
+    },
+    {
+      "name": "run-backtest",
+      "version": "1.1.0",
+      "archive": "dist/skills/run-backtest-v1.1.0.zip",
+      "sha256": "02a12005a20be5ca83aa02b092a9e73dc47dbef02b1314b980e13c9fcb79f928",
+      "files": [
+        "run-backtest/SKILL.md"
+      ],
+      "qca_skill_id": "skill_00vr7z9wx4wsh1yepl05",
+      "qca_version": "1795668235374833"
+    },
+    {
+      "name": "run-session",
+      "version": "1.2.0",
+      "archive": "dist/skills/run-session-v1.2.0.zip",
+      "sha256": "7952bbe382881fab246d5f06d864e2023189ffdc0a8f11fec9c8bcc1bec61dec",
+      "files": [
+        "run-session/SKILL.md"
+      ],
+      "qca_skill_id": "skill_00vr7za4hb8cgtqgdihy",
+      "qca_version": "1795668235529127"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "consecutive_stop_outs": 0,
+  "day_pnl_pct": 9.0,
+  "drawdown_pct": 0.0,
+  "entries_blocked": true,
+  "gross_cap": null,
+  "halt": true,
+  "kill": true,
+  "peak_nav": 1000000.0,
+  "session": "2026-11-16",
+  "triggers": [
+    {
+      "action": "kill",
+      "detail": "False",
+      "fired": false,
+      "name": "KILL file present",
+      "source": "internal",
+      "trigger": "K_kill_file"
+    },
+    {
+      "action": "kill",
+      "detail": "False",
+      "fired": false,
+      "name": "kill switch config flag",
+      "source": "internal",
+      "trigger": "K_config_flag"
+    },
+    {
+      "action": "kill",
+      "detail": "paper",
+      "fired": false,
+      "name": "account is not paper",
+      "source": "handbook",
+      "trigger": "K_not_paper"
+    },
+    {
+      "action": "kill",
+      "detail": "US Margin Account [Paper Trading]",
+      "fired": true,
+      "name": "account is not the competition paper account",
+      "source": "handbook",
+      "trigger": "K_not_competition"
+    },
+    {
+      "action": "kill",
+      "detail": "1,000,000.00",
+      "fired": false,
+      "name": "cash is negative",
+      "source": "internal",
+      "trigger": "K_negative_cash"
+    },
+    {
+      "action": "kill",
+      "detail": "{}",
+      "fired": false,
+      "name": "broker positions differ from the ledger",
+      "source": "internal",
+      "trigger": "K_ledger_mismatch"
+    },
+    {
+      "action": "kill",
+      "detail": "[]",
+      "fired": false,
+      "name": "quote older than the limit",
+      "source": "internal",
+      "trigger": "K_stale_quote"
+    },
+    {
+      "action": "kill",
+      "detail": "[]",
+      "fired": false,
+      "name": "missing daily bar",
+      "source": "internal",
+      "trigger": "K_missing_bar"
+    },
+    {
+      "action": "kill",
+      "detail": "0 errors",
+      "fired": false,
+      "name": "order error burst",
+      "source": "internal",
+      "trigger": "K_order_errors"
+    },
+    {
+      "action": "halve",
+      "detail": "0.00% from peak",
+      "fired": false,
+      "name": "drawdown halves gross",
+      "source": "internal",
+      "trigger": "M3"
+    },
+    {
+      "action": "kill",
+      "detail": "0.00% from peak",
+      "fired": false,
+      "name": "drawdown flattens and halts",
+      "source": "internal",
+      "trigger": "M4"
+    },
+    {
+      "action": "block",
+      "detail": "900.00% today",
+      "fired": false,
+      "name": "daily loss blocks new entries",
+      "source": "internal",
+      "trigger": "M1"
+    },
+    {
+      "action": "flatten",
+      "detail": "900.00% today",
+      "fired": false,
+      "name": "daily loss flattens for the day",
+      "source": "internal",
+      "trigger": "M2"
+    },
+    {
+      "action": "block",
+      "detail": "0 in a row",
+      "fired": false,
+      "name": "3 consecutive stop-outs",
+      "source": "internal",
+      "trigger": "M5"
+    },
+    {
+      "action": "halt",
+      "detail": "portfolio 900.00% vs SPY -0.00%",
+      "fired": false,
+      "name": "down more than the window limit while the benchmark is up",
+      "source": "internal",
+      "trigger": "M7"
+    },
+    {
+      "action": "disable_hedge",
+      "detail": "0.00% of starting NAV",
+      "fired": false,
+      "name": "hedge sleeve cumulative loss",
+      "source": "internal",
+      "trigger": "M8"
+    }
+  ]
+}

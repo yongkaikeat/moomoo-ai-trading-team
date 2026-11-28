@@ -1,0 +1,58 @@
+{
+ "results": {
+  "close-report": {
+   "code_hash": "bbcf771989cb92078537850ff0c5d849883b7d964374f984d766fd129ba0c16c",
+   "cost_usd": 0.00868785,
+   "mode": "docker",
+   "passed": true,
+   "problems": [],
+   "snapshot_sha256": "a6901d6032f6481d5cb524b7aa48ec3fe2d6858df5cb3fa09889020a1d415081",
+   "started_at": "2026-11-27T11:06:37.531335+00:00"
+  },
+  "final-flatten": {
+   "code_hash": "bbcf771989cb92078537850ff0c5d849883b7d964374f984d766fd129ba0c16c",
+   "cost_usd": 0.009228365,
+   "mode": "docker",
+   "passed": true,
+   "problems": [],
+   "snapshot_sha256": "a6901d6032f6481d5cb524b7aa48ec3fe2d6858df5cb3fa09889020a1d415081",
+   "started_at": "2026-11-27T11:09:10.660782+00:00"
+  },
+  "pre-market": {
+   "code_hash": "bbcf771989cb92078537850ff0c5d849883b7d964374f984d766fd129ba0c16c",
+   "cost_usd": 0.2831605850000001,
+   "mode": "docker",
+   "passed": true,
+   "problems": [],
+   "snapshot_sha256": "a6901d6032f6481d5cb524b7aa48ec3fe2d6858df5cb3fa09889020a1d415081",
+   "started_at": "2026-11-27T11:12:18.418812+00:00"
+  },
+  "rebalance": {
+   "code_hash": "bbcf771989cb92078537850ff0c5d849883b7d964374f984d766fd129ba0c16c",
+   "cost_usd": 0.00826913,
+   "mode": "docker",
+   "passed": true,
+   "problems": [],
+   "snapshot_sha256": "a6901d6032f6481d5cb524b7aa48ec3fe2d6858df5cb3fa09889020a1d415081",
+   "started_at": "2026-11-27T11:16:46.472751+00:00"
+  },
+  "research-run": {
+   "code_hash": "bbcf771989cb92078537850ff0c5d849883b7d964374f984d766fd129ba0c16c",
+   "cost_usd": 0.1820094,
+   "mode": "docker",
+   "passed": true,
+   "problems": [],
+   "snapshot_sha256": "a6901d6032f6481d5cb524b7aa48ec3fe2d6858df5cb3fa09889020a1d415081",
+   "started_at": "2026-11-27T11:19:40.576650+00:00"
+  },
+  "risk-monitor": {
+   "code_hash": "bbcf771989cb92078537850ff0c5d849883b7d964374f984d766fd129ba0c16c",
+   "cost_usd": 0.00488395,
+   "mode": "docker",
+   "passed": true,
+   "problems": [],
+   "snapshot_sha256": "a6901d6032f6481d5cb524b7aa48ec3fe2d6858df5cb3fa09889020a1d415081",
+   "started_at": "2026-11-27T11:20:40.065210+00:00"
+  }
+ }
+}

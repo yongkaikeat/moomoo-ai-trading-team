@@ -1,0 +1,282 @@
+{
+  "desired": {
+    "IEF": 0.135,
+    "SGOV": 0.045,
+    "SH": 0.135,
+    "TLT": 0.135
+  },
+  "hedge": {
+    "active": true,
+    "atr_pct": 0.014135,
+    "disabled": false,
+    "disabled_reason": "",
+    "notes": [
+      "risk-off: SH sized to 15.00% NAV (cap 15%, stop-budget 21.22% at 2.5x ATR 1.41%)"
+    ],
+    "stop_budget_weight": 0.212245,
+    "symbol": "SH",
+    "weight": 0.15
+  },
+  "rebalanced": false,
+  "selection": {
+    "as_of": "2026-11-18",
+    "candidates": [
+      {
+        "eligible": false,
+        "price": 730.2,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": -0.055479,
+        "ret60": -0.044257,
+        "score": -0.217935,
+        "sma50": 762.2829,
+        "symbol": "SPY",
+        "trend_ok": false,
+        "vol20": 0.22882
+      },
+      {
+        "eligible": false,
+        "price": 659.51,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": -0.090582,
+        "ret60": -0.071086,
+        "score": -0.226093,
+        "sma50": 714.2551,
+        "symbol": "QQQ",
+        "trend_ok": false,
+        "vol20": 0.357525
+      },
+      {
+        "eligible": false,
+        "price": 270.12,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": -0.023003,
+        "ret60": -0.094924,
+        "score": -0.231094,
+        "sma50": 279.3337,
+        "symbol": "IWM",
+        "trend_ok": false,
+        "vol20": 0.25515
+      },
+      {
+        "eligible": false,
+        "price": 501.73,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": -0.049214,
+        "ret60": -0.06024,
+        "score": -0.251972,
+        "sma50": 517.8271,
+        "symbol": "DIA",
+        "trend_ok": false,
+        "vol20": 0.217195
+      },
+      {
+        "eligible": false,
+        "price": 163.81,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": -0.131166,
+        "ret60": -0.097607,
+        "score": -0.254979,
+        "sma50": 185.6477,
+        "symbol": "XLK",
+        "trend_ok": false,
+        "vol20": 0.44861
+      },
+      {
+        "eligible": false,
+        "price": 56.42,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": 0.006781,
+        "ret60": -0.028997,
+        "score": -0.048094,
+        "sma50": 55.923,
+        "symbol": "XLF",
+        "trend_ok": true,
+        "vol20": 0.230962
+      },
+      {
+        "eligible": false,
+        "price": 61.29,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": -0.100792,
+        "ret60": -0.006533,
+        "score": -0.164436,
+        "sma50": 64.8162,
+        "symbol": "XLE",
+        "trend_ok": false,
+        "vol20": 0.326343
+      },
+      {
+        "eligible": false,
+        "price": 181.17,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": 0.012462,
+        "ret60": 0.037501,
+        "score": 0.114023,
+        "sma50": 175.9388,
+        "symbol": "XLV",
+        "trend_ok": true,
+        "vol20": 0.219095
+      },
+      {
+        "eligible": false,
+        "price": 164.66,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": -0.021686,
+        "ret60": -0.074537,
+        "score": -0.186155,
+        "sma50": 168.3661,
+        "symbol": "XLI",
+        "trend_ok": false,
+        "vol20": 0.258451
+      },
+      {
+        "eligible": false,
+        "price": 119.2,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": 0.031767,
+        "ret60": 0.012824,
+        "score": 0.079072,
+        "sma50": 114.0544,
+        "symbol": "XLY",
+        "trend_ok": true,
+        "vol20": 0.281966
+      },
+      {
+        "eligible": false,
+        "price": 91.18,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": 0.046723,
+        "ret60": 0.060786,
+        "score": 0.222212,
+        "sma50": 86.0429,
+        "symbol": "XLP",
+        "trend_ok": true,
+        "vol20": 0.241906
+      },
+      {
+        "eligible": false,
+        "price": 43.55,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": 0.036905,
+        "ret60": 0.012945,
+        "score": 0.177141,
+        "sma50": 41.8825,
+        "symbol": "XLU",
+        "trend_ok": true,
+        "vol20": 0.140705
+      },
+      {
+        "eligible": false,
+        "price": 50.46,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": -0.016758,
+        "ret60": -0.053904,
+        "score": -0.162994,
+        "sma50": 50.8328,
+        "symbol": "XLB",
+        "trend_ok": false,
+        "vol20": 0.216763
+      },
+      {
+        "eligible": false,
+        "price": 43.62,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": 0.03709,
+        "ret60": -0.030271,
+        "score": 0.017804,
+        "sma50": 42.5476,
+        "symbol": "XLRE",
+        "trend_ok": true,
+        "vol20": 0.191485
+      },
+      {
+        "eligible": false,
+        "price": 105.58,
+        "reject_reason": "not defensive-eligible in risk-off",
+        "ret20": -0.031109,
+        "ret60": -0.064074,
+        "score": -0.204822,
+        "sma50": 108.9999,
+        "symbol": "XLC",
+        "trend_ok": false,
+        "vol20": 0.232357
+      },
+      {
+        "eligible": true,
+        "price": 80.22,
+        "reject_reason": "",
+        "ret20": 0.003961,
+        "ret60": -0.027298,
+        "score": -0.095302,
+        "sma50": 79.7259,
+        "symbol": "TLT",
+        "trend_ok": true,
+        "vol20": 0.122439
+      },
+      {
+        "eligible": true,
+        "price": 90.67,
+        "reject_reason": "",
+        "ret20": 0.008299,
+        "ret60": -0.020205,
+        "score": -0.082734,
+        "sma50": 90.1476,
+        "symbol": "IEF",
+        "trend_ok": true,
+        "vol20": 0.071956
+      },
+      {
+        "eligible": false,
+        "price": 341.19,
+        "reject_reason": "price 341.19 below 50d SMA 377.64",
+        "ret20": -0.099644,
+        "ret60": -0.202957,
+        "score": -0.509888,
+        "sma50": 377.6412,
+        "symbol": "GLD",
+        "trend_ok": false,
+        "vol20": 0.296733
+      }
+    ],
+    "defensive_mode": true,
+    "notes": [],
+    "padded": [
+      "SGOV"
+    ],
+    "regime": {
+      "close": 730.2,
+      "detail": "SPY close 730.20 at or below 100d SMA 759.21",
+      "instrument": "SPY",
+      "label": "risk-off",
+      "risk_on": false,
+      "sma": 759.215
+    },
+    "selected": [
+      "IEF",
+      "TLT"
+    ],
+    "tickers": [
+      "IEF",
+      "TLT",
+      "SGOV"
+    ]
+  },
+  "session": "2026-11-18",
+  "targets": {
+    "as_of": "2026-11-18",
+    "cash_weight": 0.65,
+    "estimated_vol": 0.024676,
+    "gross": 0.35,
+    "notes": [
+      "IEF: capped at 25.00% (vol-target 65.94%, stop-budget 58.63%)",
+      "TLT: capped at 25.00% (vol-target 38.75%, stop-budget 31.96%)",
+      "risk-off: defensive gross capped at 30%",
+      "padding SGOV at 5.00% NAV"
+    ],
+    "weights": {
+      "IEF": 0.15,
+      "SGOV": 0.05,
+      "TLT": 0.15
+    }
+  }
+}

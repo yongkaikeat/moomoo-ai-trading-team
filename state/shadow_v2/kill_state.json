@@ -1,0 +1,13 @@
+{
+  "actions": [
+    "cancel_open_orders",
+    "flatten",
+    "pause_schedules",
+    "incident_report"
+  ],
+  "engaged": true,
+  "engaged_at": "2026-11-17T17:28:11+08:00",
+  "engaged_by": "monitor",
+  "reason": "K_missing_bar",
+  "resets": []
+}

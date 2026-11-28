@@ -1,0 +1,1 @@
+{"actions": ["cancel_open_orders", "flatten", "pause_schedules", "incident_report"], "detail": {"by": "monitor"}, "reason": "K_missing_bar", "session": "2026-11-17", "ts": "2026-11-17T18:01:34+08:00"}

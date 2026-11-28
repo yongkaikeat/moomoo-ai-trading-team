@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="refresh" content="300" />
+<title>AI Trading Agent</title>
+<style>
+  :root {
+    --bg: #0a0e16; --panel: #111827; --line: #243049; --ink: #eef2f9; --muted: #93a3bf;
+    --green: #3ddc97; --red: #ff6b7f; --amber: #f5c15c; --blue: #6aa8ff; --violet: #c49bff;
+    --band: #16223a; --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.6 -apple-system, "Segoe UI", Inter, system-ui, sans-serif; padding: 24px clamp(16px, 4vw, 48px) 56px; }
+  h1 { margin: 0; font-size: 24px; font-weight: 650; }
+  h2 { margin: 0 0 10px; font-size: 17px; font-weight: 650; }
+  h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 650; color: var(--muted); }
+  p { margin: 6px 0; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+  .status { margin-top: 18px; padding: 12px 16px; border-radius: 12px; font-weight: 600; border: 1px solid; }
+  .status.ok { color: var(--green); border-color: #1f5c45; background: #0d241b; }
+  .status.warn { color: var(--amber); border-color: #5c4a1d; background: #241d0d; }
+  .status.bad { color: var(--red); border-color: #5c1d28; background: #240d12; }
+  .status.none { color: var(--muted); border-color: var(--line); background: var(--panel); }
+  .grid { display: grid; gap: 14px; margin-top: 14px; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+  section.card { margin-top: 14px; }
+  .kpi .k { color: var(--muted); font-size: 13px; }
+  .kpi .v { font: 650 24px/1.25 var(--mono); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .kpi .s { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .pos { color: var(--green); } .neg { color: var(--red); } .warn { color: var(--amber); }
+  .sm { color: var(--muted); font-size: 13px; }
+  svg { display: block; width: 100%; height: auto; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .legend i { display: inline-block; width: 16px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .legend i.band { height: 12px; background: var(--band); border: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12.5px; padding: 0 10px 8px 0; border-bottom: 1px solid var(--line); }
+  td { padding: 8px 10px 8px 0; border-bottom: 1px solid rgba(36, 48, 73, 0.6); vertical-align: top; overflow-wrap: anywhere; }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fund b { font-family: var(--mono); }
+  .fund span { display: block; color: var(--muted); font-size: 12.5px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 650; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .tag.ok { color: var(--green); border-color: #1f5c45; }
+  .tag.no { color: var(--red); border-color: #5c1d28; }
+  .tag.mid { color: var(--amber); border-color: #5c4a1d; }
+  .tag.ai { color: var(--violet); border-color: #4b3a6e; }
+  .tag.rules { color: var(--blue); border-color: #22406e; }
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); counter-reset: step; }
+  .flow li { border: 1px solid var(--line); border-radius: 12px; padding: 12px; counter-increment: step; }
+  .flow li::before { content: counter(step); display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+                     background: var(--line); font-size: 12px; font-weight: 700; margin-right: 8px; }
+  .flow p { font-size: 13.5px; margin-top: 8px; }
+  .key { margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--violet); background: #161a2e; border-radius: 6px; }
+  .team { display: grid; gap: 10px; }
+  .team div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; font-size: 14px; }
+  @media (max-width: 520px) { .team div { grid-template-columns: 1fr; gap: 2px; } }
+  .advice { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  .advice:last-child { border-bottom: 0; }
+  .meter { margin: 10px 0 14px; }
+  .meter .row { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; }
+  .track { position: relative; height: 10px; border-radius: 99px; background: #1b2436; overflow: hidden; margin-top: 5px; }
+  .fill { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: var(--amber); }
+  .fill.red { background: var(--red); }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  ul.events { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; }
+  .scroll { max-height: 380px; overflow: auto; }
+  details.card { margin-top: 14px; }
+  summary { cursor: pointer; font-weight: 650; }
+  code { font-family: var(--mono); font-size: 12.5px; color: #b9cbe6; }
+  .foot { margin-top: 24px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<h1>AI Trading Agent</h1>
+<p class="sub" id="subtitle">Loading&hellip;</p>
+<div class="status none" id="status"></div>
+<div class="status none" id="cutoff"></div>
+
+<div class="grid kpis" id="kpis"></div>
+
+<section class="card">
+  <h2>Portfolio value</h2>
+  <p class="sm">The line shows the value of the portfolio every 15 minutes. Move the pointer over the line to see each value.</p>
+  <div id="chart"></div>
+  <div class="legend" id="legend"></div>
+  <p class="sm" id="chartNote"></p>
+</section>
+
+<section class="card">
+  <h2>How a trade happens</h2>
+  <ol class="flow" id="flow"></ol>
+  <p class="key">The AI cannot buy or sell by itself. Fixed rules decide every trade, and safety checks must approve it. The AI can only advise less risk, start the jobs, and explain the results.</p>
+</section>
+
+<div class="grid two">
+  <div class="card">
+    <h2>The AI team</h2>
+    <div class="team" id="team"></div>
+  </div>
+  <div class="card">
+    <h2>What the AI team did recently</h2>
+    <p class="sm" id="runsNote"></p>
+    <div class="scroll"><table id="runs"></table></div>
+    <h2>AI credits by day</h2>
+    <p class="sm" id="creditsNote"></p>
+    <div class="scroll"><table id="credits"></table></div>
+  </div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <h2>The AI's risk advice</h2>
+    <p class="sm">Each morning before the market opens, the AI research analyst reads the overnight news and the 8:30 New York time economic data. It can then recommend less risk or to avoid a fund, and it must name the news it used. It can never ask for more risk. The advice is used only if a person approves it in Slack before 9:55 New York time; a person can also choose a different cut, from 0 to 100%.</p>
+    <div id="advice"></div>
+    <p class="sm" id="adviceEffect"></p>
+  </div>
+  <div class="card">
+    <h2>Why these funds</h2>
+    <p id="mood"></p>
+    <div class="scroll"><table id="candidates"></table></div>
+  </div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <h2>What the portfolio holds now</h2>
+    <p id="holdSummary"></p>
+    <div class="scroll"><table id="holdings"></table></div>
+  </div>
+  <div class="card">
+    <h2>Recent trades</h2>
+    <div class="scroll"><table id="trades"></table></div>
+  </div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <h2>Safety limits</h2>
+    <div class="pills" id="pills"></div>
+    <div id="meters"></div>
+    <p class="sm">Only a person can turn the safety switch off. Turning it off never adds money back.</p>
+  </div>
+  <div class="card">
+    <h2>Orders the safety checks stopped</h2>
+    <div class="scroll"><table id="blocked"></table></div>
+    <h3>Safety events</h3>
+    <ul class="events" id="events"></ul>
+  </div>
+</div>
+
+<section class="card">
+  <h2>Week by week</h2>
+  <table id="weekly"></table>
+</section>
+
+<details class="card">
+  <summary>Technical details (for reviewers)</summary>
+  <h3>Data sources</h3>
+  <div class="sm" id="sources"></div>
+  <h3>Limit registry</h3>
+  <div class="scroll"><table id="limits"></table></div>
+  <h3>Decision log (newest first; routine passes left out)</h3>
+  <p class="sm">Rows with the actor "RiskOfficer" come from the Python safety checks (<code>risk/gate.py</code>), not from the AI risk officer.</p>
+  <div class="scroll"><table id="decisions"></table></div>
+</details>
+
+<div class="foot" id="foot"></div>
+
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+const P = JSON.parse(document.getElementById("payload").textContent);
+const H = P.headline || {};
+const nf = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const bad = (v) => v === null || v === undefined || isNaN(v);
+const money = (v) => bad(v) ? "—" : (v < 0 ? "−$" : "$") + nf.format(Math.abs(v));
+const pct = (v, d = 2) => bad(v) ? "—" : (v * 100).toFixed(d) + "%";
+const signed = (v, d = 2) => bad(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(d) + "%";
+const cls = (v) => v > 0 ? "pos" : (v < 0 ? "neg" : "");
+const esc = (s) => String(s === null || s === undefined ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const when = (ts) => { const t = Date.parse(ts); return isNaN(t) ? "—" : new Date(t).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); };
+const day = (d) => new Date(d + "T12:00:00-05:00").toLocaleDateString([], { day: "numeric", month: "short", timeZone: "America/New_York" });
+const fund = (sym, name) => `<span class="fund"><b>${esc(sym)}</b>${name ? `<span>${esc(name)}</span>` : ""}</span>`;
+const $ = (id) => document.getElementById(id);
+function table(id, head, rows, empty) {
+  $(id).innerHTML = rows.length
+    ? `<thead><tr>${head.map((h) => `<th class="${h.startsWith("#") ? "num" : ""}">${esc(h.replace(/^#/, ""))}</th>`).join("")}</tr></thead><tbody>` +
+      rows.map((r) => `<tr>${r.map((c, i) => `<td class="${head[i].startsWith("#") ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("") + `</tbody>`
+    : `<tbody><tr><td class="sm">${esc(empty)}</td></tr></tbody>`;
+}
+
+const live = P.source === "live";
+const nav = H.nav, cash = H.cash;
+$("subtitle").textContent = `Moomoo paper account with virtual money. Updated ${when(P.generated_at)} (your local time).`;
+
+// ------------------------------------------------------------ status banner
+(function status() {
+  const r = P.risk || {};
+  let kind = "ok", text = "Trading normally. No safety limit is active.";
+  if (String(P.source_note || "").startsWith("Rehearsal scope")) { kind = "warn"; text = "Rehearsal on a test account. This is not a competition result."; }
+  else if (!live) { kind = "none"; text = "No trading data yet."; }
+  else if (r.kill) { kind = "bad"; text = `Trading is stopped. The safety switch is on${r.kill_words ? ": " + r.kill_words : ""}.`; }
+  else if (r.halt) { kind = "bad"; text = "Trading is stopped: the portfolio reached its loss limit."; }
+  else if (r.entries_blocked) { kind = "warn"; text = "New buys are paused for today. Sales are still allowed."; }
+  else if (!bad(r.gross_cap) && r.gross_cap !== null) { kind = "warn"; text = `Risk is cut to ${pct(r.gross_cap, 0)} of the portfolio because its value fell from its highest point.`; }
+  $("status").className = "status " + kind;
+  $("status").textContent = text;
+})();
+
+// ------------------------------------------------------- competition result
+const C = P.cutoff || {};
+(function cutoff() {
+  if (bad(C.nav)) { $("cutoff").textContent = `The competition result is the portfolio value at the close on ${C.label}.`; return; }
+  $("cutoff").className = "status " + (C.return < 0 ? "bad" : "ok");
+  $("cutoff").innerHTML = `Competition result: <b>${signed(C.return)}</b> (${esc(money(C.pnl))}), a portfolio value of ` +
+    `${esc(money(C.nav))} at the close on ${esc(C.label)}. Trading after that is a demo and does not count.`;
+})();
+
+// --------------------------------------------------------------------- KPIs
+const investedShare = live && nav ? 1 - cash / nav : null;
+const plan = P.plan || {};
+const kpis = [
+  ["Portfolio value", money(nav), `Started at ${money(P.starting_nav)}`, ""],
+  ["Since the start", signed(H.window_return), live ? money(nav - P.starting_nav) + (bad(C.nav) ? "" : ", demo included") : "—", cls(H.window_return)],
+  ["Today", signed(H.day_pnl), live ? `Day of ${day(H.session)}` : "—", cls(H.day_pnl)],
+  ["Below the highest value", pct(Math.abs(H.drawdown || 0)), `Highest value ${money(H.peak_nav)}`, (H.drawdown || 0) <= -0.03 ? "neg" : ""],
+  ["Invested", pct(investedShare, 0), `${money(cash)} in cash`, ""],
+  ["Market mood", live ? (H.regime === "risk-off" ? "Cautious" : (H.regime === "risk-on" ? "Normal" : "—")) : "—",
+   H.regime === "risk-off" ? "Stocks are in a down-trend" : (H.regime === "risk-on" ? "Stocks are in an up-trend" : ""), H.regime === "risk-off" ? "warn" : "pos"]
+];
+$("kpis").innerHTML = kpis.map(([k, v, s, c]) => `<div class="card kpi"><div class="k">${esc(k)}</div><div class="v ${c}">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join("");
+
+// -------------------------------------------------------------------- chart
+(function chart() {
+  const marks = (P.marks || []).map((m) => ({ x: Date.parse(m.t), y: m.nav, s: m.s })).filter((p) => !isNaN(p.x) && !bad(p.y));
+  const daily = (key) => ((((P.comparison || {}).series || []).find((s) => s.key === key) || {}).points || [])
+    .map((p) => ({ x: Date.parse(p.t || p.d + "T16:00:00-05:00"), y: p.nav, timed: !!p.t })).filter((p) => !isNaN(p.x) && !bad(p.y));
+  const spy = daily("spy"), spyTimed = spy.some((p) => p.timed);
+  const others = [
+    { key: "spy", label: "S&P 500, same starting amount" + (spyTimed ? "" : " (at each close)"), color: "var(--blue)", pts: spy },
+    { key: "no_overlay", label: "Same plan without the AI's advice (at each close)", color: "var(--amber)", pts: daily("no_overlay") }
+  ];
+  if (!marks.length) { $("chart").innerHTML = `<p class="sm">No portfolio values are logged yet.</p>`; return; }
+  // Marks are spaced evenly, so the nights without trading take no width. A daily point sits on
+  // that day's last mark at or before the close; a timed point on the nearest mark (within 8 minutes).
+  marks.forEach((m, i) => { m.i = i; });
+  const onMark = (p) => {
+    const day = marks.filter((m) => m.s === new Date(p.x - 5 * 3600e3).toISOString().slice(0, 10));
+    const hit = p.timed ? day.reduce((b, m) => (!b || Math.abs(m.x - p.x) < Math.abs(b.x - p.x) ? m : b), null)
+      : day.filter((m) => m.x <= p.x).pop();
+    return hit && (!p.timed || Math.abs(hit.x - p.x) <= 8 * 60e3) ? { i: hit.i, y: p.y } : null;
+  };
+  // One point per mark, the latest one, so a line never steps back.
+  others.forEach((o) => { o.pts = [...new Map(o.pts.map(onMark).filter(Boolean).map((p) => [p.i, p])).values()]; });
+  const ys = marks.concat(...others.map((o) => o.pts)).map((p) => p.y).concat([P.starting_nav]);
+  let lo = Math.min(...ys), hi = Math.max(...ys);
+  const pad = (hi - lo) * 0.15 || 50; lo -= pad; hi += pad;
+  const W = 900, Ht = 300, PL = 78, PR = 16, PT = 12, PB = 30, n = Math.max(1, marks.length - 1), step = (W - PL - PR) / n;
+  const X = (i) => PL + i * step;
+  const Y = (v) => PT + (hi - v) * (Ht - PT - PB) / (hi - lo);
+  const days = [...new Set(marks.map((m) => m.s))];
+  // ponytail: fixed -05:00 for New York; the competition (17-27 Nov) is all in US winter time.
+  const bands = days.map((d) => {
+    const open = marks.filter((m) => m.s === d && m.x >= Date.parse(d + "T09:30:00-05:00") && m.x <= Date.parse(d + "T16:00:00-05:00"));
+    if (!open.length) return "";
+    const a = Math.max(PL, X(open[0].i) - step / 2), b = Math.min(W - PR, X(open[open.length - 1].i) + step / 2);
+    return `<rect x="${a.toFixed(1)}" y="${PT}" width="${(b - a).toFixed(1)}" height="${Ht - PT - PB}" fill="var(--band)"/>`;
+  }).join("");
+  let grid = "";
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + (hi - lo) * i / 4;
+    grid += `<line x1="${PL}" x2="${W - PR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#1d2840"/>` +
+      `<text x="${PL - 8}" y="${(Y(v) + 4).toFixed(1)}" fill="#8193b0" font-size="11" text-anchor="end">$${Math.round(v).toLocaleString("en-US")}</text>`;
+  }
+  const labels = days.map((d, k) => {
+    const first = marks.find((m) => m.s === d), x = X(first.i);
+    return (k ? `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${PT}" y2="${Ht - PB}" stroke="#3a4866"/>` : "") +
+      `<text x="${(x + 4).toFixed(1)}" y="${Ht - 8}" fill="#8193b0" font-size="11">${esc(day(d))}</text>`;
+  }).join("");
+  const start = `<line x1="${PL}" x2="${W - PR}" y1="${Y(P.starting_nav).toFixed(1)}" y2="${Y(P.starting_nav).toFixed(1)}" stroke="#5d6b86" stroke-dasharray="4 4"/>` +
+    `<text x="${W - PR}" y="${(Y(P.starting_nav) - 5).toFixed(1)}" fill="#8193b0" font-size="11" text-anchor="end">Start ${money(P.starting_nav)}</text>`;
+  const path = (pts) => pts.map((p, k) => `${k ? "L" : "M"}${X(p.i).toFixed(1)} ${Y(p.y).toFixed(1)}`).join(" ");
+  const other = others.filter((o) => o.pts.length).map((o) =>
+    `<path d="${path(o.pts)}" fill="none" stroke="${o.color}" stroke-width="2" stroke-dasharray="6 4"/>` +
+    o.pts.map((p) => `<circle cx="${X(p.i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${o.pts.length > 20 ? 6 : 4}" fill="${o.pts.length > 20 ? "transparent" : o.color}"><title>${esc(o.label)}: ${money(p.y)}</title></circle>`).join("")).join("");
+  // The competition ends at the cut-off: the marks after it are a demo, shaded and labelled.
+  const ci = marks.findIndex((m) => m.x >= Date.parse(C.t)), cx = ci > 0 ? X(ci) - step / 2 : null;
+  const end = cx === null ? "" :
+    `<rect x="${cx.toFixed(1)}" y="${PT}" width="${(W - PR - cx).toFixed(1)}" height="${Ht - PT - PB}" fill="#8193b0" fill-opacity="0.08"/>` +
+    `<line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${PT}" y2="${Ht - PB}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="5 3"/>` +
+    `<text x="${(cx - 4).toFixed(1)}" y="${PT + 12}" fill="var(--amber)" font-size="11" text-anchor="end">Competition result${bad(C.nav) ? "" : " " + money(C.nav)}</text>` +
+    (W - PR - cx > 120 ? `<text x="${(cx + 4).toFixed(1)}" y="${PT + 12}" fill="#8193b0" font-size="11">Demo, not counted</text>` : "");
+  const lastPt = marks[marks.length - 1];
+  const hover = marks.map((p) => `<circle cx="${X(p.i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="7" fill="transparent"><title>${esc(when(new Date(p.x).toISOString()))}: ${money(p.y)}</title></circle>`).join("");
+  $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Portfolio value every 15 minutes">${bands}${end}${grid}${start}${labels}${other}
+    <path d="${path(marks)}" fill="none" stroke="var(--green)" stroke-width="2.2"/>
+    <circle cx="${X(lastPt.i).toFixed(1)}" cy="${Y(lastPt.y).toFixed(1)}" r="4.5" fill="var(--green)"/>${hover}</svg>`;
+  $("legend").innerHTML = `<span><i style="background:var(--green)"></i>Our portfolio (every 15 minutes)</span>` +
+    others.filter((o) => o.pts.length).map((o) => `<span><i style="background:${o.color}"></i>${esc(o.label)}</span>`).join("") +
+    `<span><i class="band"></i>US market open (9:30–16:00 New York time)</span>` +
+    (cx === null ? "" : `<span><i style="background:var(--amber)"></i>Competition end: ${esc(C.label)}</span>`);
+  const missing = others.filter((o) => o.pts.length < 2).map((o) => o.key === "spy"
+    ? "The S&P 500 comparison needs prices for the competition days. They are not loaded yet."
+    : "The comparison without the AI's advice starts when the AI gives its first advice.");
+  $("chartNote").textContent = ["Values outside the lighter bands use thin early-morning and evening prices, so they can move more."].concat(missing).join(" ");
+})();
+
+// --------------------------------------------------------------- how it works
+const STEPS = [
+  ["ai", "AI", "Run the job", "On a timetable, Qoder Cloud starts the job. The AI team lead runs each step, gives the work to the right team member, and stops the job if a step fails."],
+  ["ai", "AI", "Advise on risk", "Before the market opens, the AI research analyst reads the overnight news and the 8:30 New York time economic data. It can recommend less risk, or to avoid a fund, and names the news it used. A person must approve it in Slack."],
+  ["rules", "Fixed rules", "Make the plan", "Fixed rules choose the funds and how much of each to hold. The same prices always give the same plan."],
+  ["rules", "Fixed rules", "Check every order", "Safety checks look at each order and stop any order that breaks a rule."],
+  ["rules", "Broker", "Place the order", "Only approved orders go to the Moomoo paper account."],
+  ["ai", "AI", "Explain", "After every run, the system posts a short message to Slack and updates this page. The AI risk officer explains in Slack why the rules stopped trading or blocked an order. The AI reporter posts the overnight news at 05:30 and a summary of the day at 16:30 New York time."]
+];
+$("flow").innerHTML = STEPS.map(([k, tag, t, d]) => `<li><b>${esc(t)}</b> <span class="tag ${k}">${esc(tag)}</span><p>${esc(d)}</p></li>`).join("");
+
+const TEAM = [
+  ["Team lead", "Starts each job on its timetable and gives the work to the right team member."],
+  ["Research analyst", "Studies the market before the open and after the close. It can advise less risk, never more."],
+  ["Trader", "Runs the trading program, then checks that every trade matches the broker's records."],
+  ["Risk officer", "Explains in plain words why a safety check stopped an order, and raises the alarm when something is wrong."],
+  ["Reporter", "Writes the daily report and updates this page."]
+];
+$("team").innerHTML = TEAM.map(([n, d]) => `<div><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("");
+
+// ----------------------------------------------------------------- AI runs
+(function runs() {
+  const c = P.cloud || { configured: false, runs: [] };
+  const RESULT = { idle: ["Finished", "ok"], complete: ["Finished", "ok"], skipped: ["Skipped", "mid"], blocked: ["Blocked", "no"], running: ["Running now", "mid"], rescheduling: ["Waiting to retry", "mid"], terminated: ["Stopped", "no"], error: ["Failed", "no"] };
+  const runsList = c.runs || [];
+  let note = "";
+  if (!c.configured) note = "This page is not connected to the AI job history yet. The page needs the Qoder access key when it is built.";
+  else if (!runsList.length) note = "The AI team has not run any job yet.";
+  else note = `The last ${runsList.length} jobs. "AI cost" is in Qoder credits.`;
+  if (!runsList.length && live) note += " Until the AI team starts, the same fixed rules and safety checks run on a timetable from a laptop.";
+  if ((c.errors || []).length) note += " Some job history could not be read (see Technical details).";
+  if (runsList.some((r) => r.this_run)) note += " The newest job built this page, so its AI cost is the cost so far.";
+  $("runsNote").textContent = note;
+  table("runs", ["When", "Job", "Result", "#AI cost"], runsList.map((r) => {
+    const [text, k] = RESULT[r.status] || [r.status || "—", ""];
+    const cost = bad(r.credits) || r.credits === null ? "—" : Number(r.credits).toFixed(2) + (r.this_run ? " so far" : "");
+    return [esc(when(r.created_at)), esc(r.job), `<span class="tag ${k}">${esc(text)}</span>`, esc(cost)];
+  }), "No AI jobs to show.");
+
+  // Credits used on each New York day, by kind of job.
+  const cr = c.credits || { days: [], per_run: {} };
+  const spent = (k) => cr.days.reduce((sum, d) => sum + (d.kinds[k] || 0), 0);
+  const kinds = [...new Set(cr.days.flatMap((d) => Object.keys(d.kinds)))].sort((a, b) => spent(b) - spent(a));
+  const perDay = cr.per_run_day ? new Date(cr.per_run_day + "T12:00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) : "";
+  const avg = Object.keys(cr.per_run || {}).map((k) => `${k.toLowerCase()} ${Number(cr.per_run[k]).toFixed(2)}`).join(", ");
+  $("creditsNote").textContent = !c.configured ? "" : cr.error ? cr.error
+    : cr.days.length ? `Qoder credits used each New York day. A job still running counts with its cost so far. Average cost of one job on ${perDay}: ${avg}.`
+    : "No AI credits used yet.";
+  table("credits", ["Day", "#Jobs", "#Credits"].concat(kinds.map((k) => "#" + k)), cr.days.map((d) =>
+    [esc(new Date(d.day + "T12:00:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" })),
+     esc(d.runs), esc(Number(d.credits).toFixed(2))].concat(kinds.map((k) => esc(d.kinds[k] === undefined ? "—" : Number(d.kinds[k]).toFixed(2))))),
+    c.configured ? "No AI credits used yet." : "Not connected to the AI job history.");
+})();
+
+// ---------------------------------------------------------------- AI advice
+(function advice() {
+  const list = P.advice || [];
+  const pct = (m) => Math.round((1 - (bad(m) ? 1 : m)) * 100);
+  const cut = (m) => pct(m) ? `${pct(m)}% less risk` : "the normal plan";
+  $("advice").innerHTML = list.length ? list.map((a) => {
+    const ap = a.approval;
+    let text = "";
+    if (!a.default_fallback) {
+      const m = bad(a.multiplier) ? 1 : a.multiplier;
+      text = m < 1 ? `Take ${Math.round((1 - m) * 100)}% less risk.` : "Keep the normal amount of risk.";
+      if ((a.blocked_symbols || []).length) text += ` Do not buy: ${a.blocked_symbols.join(", ")}.`;
+      if (a.rationale) text += ` Reason: ${a.rationale}`;
+    } else if (!ap) text = "No advice. The normal plan was used.";
+    // The person's decision in Slack: only an approval changes the plan; reject and no reply keep
+    // the decision already in force (a cut stays until a new approval replaces it).
+    const kept = ap && ap.held ? `the ${Math.round(ap.held)}% cut already in force stayed` : "the normal plan ran";
+    const decision = !ap ? "" : (pct(ap.recommended) ? `The AI recommended ${cut(ap.recommended)}. ` : "The AI recommended no change. ") +
+      (ap.outcome === "approved" ? `A person approved ${cut(ap.approved)} in Slack.`
+      : ap.outcome === "rejected" ? `A person rejected it in Slack, so ${kept}.`
+      : `Nobody replied before 9:55 New York time, so ${kept}.`);
+    const tag = ap ? { approved: ["ai", "Approved"], rejected: ["", "Rejected"], no_response: ["", "No reply"] }[ap.outcome] || ["", "Not approved"]
+      : a.default_fallback ? ["", "No advice"] : ["ai", "Advice used"];
+    const links = (a.sources || []).filter((s) => /^https?:\/\//.test(s)).map((s, k) =>
+      `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">news ${k + 1}</a>`).join(" · ");
+    return `<div class="advice"><b>${esc(day(a.session))}</b> <span class="tag ${tag[0]}">${tag[1]}</span>` +
+      (decision ? `<p>${esc(decision)}</p>` : "") + (text ? `<p>${esc(text)}</p>` : "") +
+      (links ? `<p class="sm">News the AI read: ${links}</p>` : "") + `</div>`;
+  }).join("") : `<p class="sm">No advice is logged yet.</p>`;
+  const d = (P.overlay || {}).pnl_difference;
+  $("adviceEffect").textContent = bad(d) || d === null
+    ? "The effect of the advice is not measured yet. It is the difference between this portfolio and the same plan without the advice."
+    : `So far, the advice made ${money(Math.abs(d))} ${d >= 0 ? "more" : "less"} than the same plan without it.`;
+})();
+
+// ------------------------------------------------------------ why these funds
+(function why() {
+  if (!P.plan) { $("mood").textContent = "No plan is logged yet."; return; }
+  $("mood").innerHTML = plan.risk_on
+    ? `Market mood: <b class="pos">Normal</b>. The S&amp;P 500 (${money(plan.spy_close)}) is above its average price of the last 100 days (${money(plan.spy_sma)}). The rules buy up to ${plan.top_n} funds with the strongest recent rise.`
+    : `Market mood: <b class="warn">Cautious</b>. The S&amp;P 500 (${money(plan.spy_close)}) is below its average price of the last 100 days (${money(plan.spy_sma)}). ` +
+      `In this mood the rules hold at most ${pct(plan.risk_off_cap, 0)} of the portfolio: up to ${pct(plan.risk_off_bonds_cap, 0)} in government bonds or gold, and up to ${pct(plan.hedge_cap, 0)} in protection. The rest stays in cash. ` +
+      `A bond or gold fund is bought only while its price is above its average of the last 50 days.`;
+  table("candidates", ["Fund", "#Price vs its 50-day average", "Result"], (plan.candidates || []).map((c) => [
+    fund(c.symbol, c.name),
+    bad(c.above_pct) || c.above_pct === null ? "—" : `<span class="${cls(c.above_pct)}">${signed(c.above_pct, 1)}</span>`,
+    `<span class="tag ${c.chosen ? "ok" : ""}">${esc(c.why)}</span>`
+  ]), "No funds were checked.");
+})();
+
+// ----------------------------------------------------------------- holdings
+(function holdings() {
+  const h = P.holdings || { rows: [] };
+  $("holdSummary").innerHTML = live
+    ? `Invested <b>${money(nav - cash)}</b> · Cash <b>${money(cash)}</b> · Total <b>${money(nav)}</b>`
+    : `<span class="sm">No holdings yet.</span>`;
+  const valued = (h.rows || []).some((r) => !bad(r.value) && r.value !== null);
+  const gain = (r) => bad(r.pnl) || r.pnl === null ? "—" : `<span class="${cls(r.pnl)}">${r.pnl < 0 ? "−" : "+"}${money(Math.abs(r.pnl))}<br/>${r.cost ? signed(r.pnl / r.cost) : ""}</span>`;
+  table("holdings", ["Fund", "#Shares", "#Bought at"].concat(valued ? ["#Value now", "#Gain or loss"] : ["#Cost"], ["#Planned share"]),
+    (h.rows || []).map((r) => [fund(r.symbol, r.name), esc(r.qty), money(r.entry_price)]
+      .concat(valued ? [money(r.value), gain(r)] : [money(r.cost)], [bad(r.target) || r.target === null ? "—" : pct(r.target, 1)])),
+    "The portfolio holds only cash.");
+})();
+
+table("trades", ["When", "Trade", "#Amount", "Why"], (P.trades || []).map((f) => [
+  esc(when(f.ts)),
+  `<span class="tag ${f.side === "buy" ? "ok" : "mid"}">${f.side === "buy" ? "Bought" : "Sold"}</span> ${esc(f.qty)} × ${fund(f.symbol, f.name)}<span class="sm">at ${money(f.price)}</span>`,
+  money(f.notional), `<span class="sm">${esc(f.why)}</span>`
+]), "No trades yet.");
+
+// ------------------------------------------------------------------ safety
+(function safety() {
+  const r = P.risk || {}, L = P.limits || {};
+  const tag = (label, okText, badText, isBad, mid) => `<span class="tag ${isBad ? (mid ? "mid" : "no") : "ok"}">${esc(label)}: ${esc(isBad ? badText : okText)}</span>`;
+  $("pills").innerHTML = tag("Safety switch", "off", "ON", r.kill) + tag("Trading", "running", "stopped", r.halt || r.kill) +
+    tag("New buys", "allowed", "paused", r.entries_blocked, true);
+  const meter = (title, value, steps) => {
+    const loss = value < 0 ? -value : 0;
+    return `<div class="meter"><div class="row"><b>${esc(title)}</b><span class="${cls(value)}">${value >= 0 ? signed(value) + (value > 0 ? " (a gain)" : "") : signed(value)}</span></div>` +
+      steps.map(([limit, text]) => {
+        const frac = limit > 0 ? Math.min(1, loss / limit) : 0;
+        return `<div class="row sm" style="margin-top:6px"><span>${esc(text)}</span><span>${pct(-limit, 1)}</span></div>` +
+          `<div class="track"><div class="fill ${frac >= 1 ? "red" : ""}" style="width:${(frac * 100).toFixed(1)}%"></div></div>`;
+      }).join("") + `</div>`;
+  };
+  $("meters").innerHTML =
+    meter("Today's result", r.day_pnl_pct || 0, [[L.daily_block, "New buys stop at a loss of"], [L.daily_flatten, "Everything is sold at a loss of"]]) +
+    meter("Fall from the highest value", r.drawdown_pct || 0, [[L.dd_halve, "Risk is cut in half at a fall of"], [L.dd_flatten, "Everything is sold and trading stops at a fall of"]]);
+})();
+
+table("blocked", ["When", "Fund", "Why it was stopped"], (P.blocked_orders || []).map((b) => [
+  esc(when(b.ts)), `<b>${esc(b.symbol || "—")}</b>`, esc(b.why.charAt(0).toUpperCase() + b.why.slice(1)) + "."
+]), "The safety checks have not stopped any order.");
+$("events").innerHTML = (P.safety_events || []).length
+  ? P.safety_events.map((e) => `<li><span class="tag ${e.bad ? "no" : ""}">${esc(when(e.ts))}</span> ${esc(e.text)}</li>`).join("")
+  : `<li class="sm">No safety events.</li>`;
+
+table("weekly", ["Week ending", "#Value", "#Change"], (P.weekly || []).map((w) => [
+  esc(day(w.week_end)) + (w.complete ? "" : ` <span class="sm">(week not finished)</span>`), money(w.nav),
+  `<span class="${cls(w.return)}">${signed(w.return)}</span>`
+]), "No week to show yet.");
+
+// --------------------------------------------------------- technical details
+$("sources").innerHTML = [esc(P.source_note)].concat(((P.comparison || {}).series || []).map((s) => `<b>${esc(s.label)}:</b> ${esc(s.status)}`))
+  .concat(((P.cloud || {}).errors || []).map((e) => `<b>Cloud history:</b> ${esc(e)}`)).join("<br/>");
+table("limits", ["#", "Limit", "Source", "#Value"], (P.limit_rows || []).map((l) => [
+  `<code>${esc(l.id)}</code>`, esc(l.name), esc(l.source), esc(l.display)
+]), "No limits.");
+table("decisions", ["Time", "Actor", "Action", "Symbol", "Rule", "Outcome", "Reason"], (P.decisions || []).map((d) => [
+  `<span class="sm">${esc(when(d.ts))}</span>`, esc(d.actor), esc(d.action), esc(d.symbol || "—"), `<code>${esc(d.rule || "—")}</code>`,
+  esc(d.outcome), `<span class="sm">${esc(String(d.reason || "").slice(0, 120))}</span>`
+]), "No decisions logged yet.");
+
+$("foot").innerHTML =
+  `This is a paper account with virtual money. Every trade comes from fixed rules and had to pass the safety checks in <code>risk/gate.py</code>.` +
+  (P.backtest && P.backtest.verdict
+    ? `<br/>A test on past prices did not reach its goal: a risk-adjusted score (Sharpe) of ${P.backtest.sharpe.toFixed(2)} against a goal of 0.70, ` +
+      `and a largest fall of ${pct(Math.abs(P.backtest.max_drawdown))} against a limit of 12%. Result: <b>${esc(P.backtest.verdict)}</b>. Details: <code>reports/BACKTEST.md</code>.`
+    : "");
+</script>
+</body>
+</html>

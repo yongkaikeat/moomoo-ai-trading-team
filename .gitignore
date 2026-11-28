@@ -1,0 +1,22 @@
+# Local virtualenv: reproducible on any machine from requirements.txt.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Secrets and local account ids. The Moomoo OAuth token lives outside the repository by
+# design (~/.qoder/moomoo-mcp/token.json, mode 0600); the dashboard PAT belongs in the
+# environment. config.local.yaml carries account ids and is never committed - only the
+# example file is.
+.env
+.env.*
+secrets/
+*.token
+config.local.yaml
+
+# Editor and OS noise.
+.DS_Store
+.idea/
+
+# Local agent e2e transcripts (account data; never shipped in the tarball).
+reports/local_runs/

@@ -1,0 +1,396 @@
+# Moomoo x Qoder AI Trading Agent Challenge
+# Single source of truth. No magic numbers in code — every threshold the system
+# applies is read from this file.
+#
+# Values under `competition_rules` are transcribed from the participant handbook
+# (docs/COMPETITION_RULES.md). Values under `internal` and the strategy blocks are
+# our own, and are always at least as strict as the handbook.
+
+meta:
+  challenge: Moomoo x Qoder AI Trading Agent Challenge
+  handbook_url: https://moomoo-qoder-challenge-rgkelnyuzbm.qoder.website/
+  handbook_retrieved_utc: "2026-11-17T00:00:00Z"
+  rules_doc: docs/COMPETITION_RULES.md
+  config_schema_version: 1
+  default_timezone: America/New_York
+
+account:
+  starting_nav_usd: 100000
+  currency: USD
+  environment: paper
+  # Handbook §1.1: trades must be in the dedicated competition paper account.
+  require_competition_account: true
+  # The exact title `sim_trade_account_list` returns for the challenge account, read
+  # 2026-11-17. A2 and K_not_competition compare against this, so it has to be the
+  # broker's own wording, not the name the handbook uses.
+  competition_account_label: Moomoo x Qoder AI Paper Trading Agent Challenge
+  max_quote_age_seconds: 120
+
+  # Rehearsal scope (docs/RUNBOOK.md §0.1). A paper account that is NOT the competition
+  # account, used to prove the live path while the challenge account is being whitelisted.
+  # Only reachable through `--rehearsal`, which swaps the expected label in memory, sends
+  # logs and state to their own directories and keeps its own kill latch. The competition
+  # label above is never edited on disk. Empty rehearsal_account_id disables the scope.
+  rehearsal_account_label: US Margin Account [Paper Trading]
+  # Not committed: set MOOMOO_REHEARSAL_ACC_ID, or put it in config.local.yaml
+  # (gitignored; see config.local.example.yaml). Empty disables the rehearsal scope.
+  rehearsal_account_id: ""
+  rehearsal_log_dir: logs/rehearsal
+  rehearsal_state_dir: state/rehearsal
+  # Fills in the rehearsal scope are refused unless this is true. Turned on by the
+  # operator on 2026-11-17 for a full-book rehearsal on 4866255, after the grant came back
+  # with `trade:write`. It never arms the competition account, which stays gated on
+  # `schedules.enabled`.
+  rehearsal_orders_allowed: true
+
+# ---------------------------------------------------------------------------
+# Handbook rules. Outer bound. The gate enforces these first.
+# ---------------------------------------------------------------------------
+competition_rules:
+  eligible_products: "Only U.S.-listed stocks, ETFs, and options may be traded. All other instruments are excluded."
+  session_start_et: "04:00"
+  session_end_et: "20:00"
+  min_share_price_usd: 1.00
+  min_market_cap_usd: 500000000
+  max_executed_orders_per_day: 200
+  order_count_basis: executed_only  # cancelled or amended orders are not included
+  max_open_positions: 100
+  # Brief slide 2 (2026-11-17): "At least 3 distinct tickers". Stated as a competition
+  # rule by the organisers; the handbook page does not repeat it. The gate enforces it on an
+  # invested book, and the strategy pads to it rather than investing below it.
+  min_distinct_tickers: 3
+  # The November calendar in the competition brief: US markets closed all day on
+  # Thanksgiving. A weekday cron fires that morning, so the live runner checks this list
+  # and exits cleanly instead of planning against Wednesday's closes. Add every closed
+  # date inside the competition window; the half day on 27 Nov is not closed (the competition
+  # result is the value at its 13:00 ET close; the runs continue to the end of `end_of_window`).
+  market_closed_dates: ["2026-11-26"]
+  max_single_asset_pct_nav: 0.40
+  single_asset_drift_exempt: true  # not applied where exceeded solely by price movement
+  margin_long_initial: 0.50
+  margin_long_maintenance: 0.40
+  margin_short_initial: 0.60
+  margin_short_maintenance: 0.50
+  financing_long_apr: 0.048
+  financing_short_apr: 0.060
+  financing_applied: after_close_daily
+  margin_allowed: true
+  short_selling_allowed: true
+  options_allowed: true
+  extended_hours_allowed: true
+  reset_card_allowed: false
+  simulate_is_authoritative: true
+  settlement:
+    final_rank_basis: regular_session_close_final_day
+    final_day_after_hours_excluded: true
+    weekly_return_mark_et: "22:00"
+  fees:
+    commission_usd: 0.0
+    platform_fee_usd_per_order: 0.99
+    activity_fee_usd_per_share_sold: 0.000166
+    activity_fee_cap_usd_per_trade: 8.30
+  matching:
+    volume_multiple_cap: 20
+    partial_fills_possible: true
+
+# ---------------------------------------------------------------------------
+# Internal, stricter than the handbook.
+# ---------------------------------------------------------------------------
+internal:
+  allowed_instruments: etf_only
+  long_only: true
+  leverage_allowed: false
+  options_enabled: false
+  only_inverse_product: SH
+  margin_enabled: false
+  cash_must_stay_non_negative: true
+  max_single_asset_pct_nav: 0.25
+  min_distinct_tickers_when_invested: 3
+  max_positions: 5
+  min_executed_orders_per_day_cap: 12
+  order_types: [limit]
+  # Handbook §2: pre-market, regular and after-hours are all permitted, 04:00-20:00 ET.
+  # This is the bound `O4` enforces. It was 09:45-15:50 as a stricter *internal* choice
+  # (divergence D1 in docs/COMPETITION_RULES.md); on 2026-11-17 the operator chose the
+  # competition's rule instead of our own, so the gate now covers the permitted session.
+  session_window_et: ["04:00", "20:00"]
+  min_order_notional_usd: 500
+  price_band_bps_from_mid: 10
+  max_order_errors_per_run: 3
+
+universe:
+  ranking:
+    - SPY
+    - QQQ
+    - IWM
+    - DIA
+    - XLK
+    - XLF
+    - XLE
+    - XLV
+    - XLI
+    - XLY
+    - XLP
+    - XLU
+    - XLB
+    - XLRE
+    - XLC
+    - TLT
+    - IEF
+    - GLD
+  cash_proxy: SGOV
+  hedge_instrument: SH
+  defensive_eligible: [TLT, IEF, GLD, SGOV]
+  benchmark: SPY
+  # Benchmarks that are ranked but never treated as defensive.
+  trading_symbols: [SPY, QQQ, IWM, DIA, XLK, XLF, XLE, XLV, XLI, XLY, XLP, XLU, XLB, XLRE, XLC, TLT, IEF, GLD, SGOV, SH]
+
+eligibility:
+  min_share_price_usd: 1.00
+  min_market_cap_usd: 500000000
+  market_cap_source: config_reference  # AUM for ETFs; verified in Phase 0 and each rebalance
+  reference_market_cap_usd:
+    SPY: 600000000000
+    QQQ: 300000000000
+    IWM: 65000000000
+    DIA: 35000000000
+    XLK: 70000000000
+    XLF: 45000000000
+    XLE: 35000000000
+    XLV: 35000000000
+    XLI: 20000000000
+    XLY: 20000000000
+    XLP: 15000000000
+    XLU: 16000000000
+    XLB: 6000000000
+    XLRE: 7000000000
+    XLC: 20000000000
+    TLT: 50000000000
+    IEF: 35000000000
+    GLD: 70000000000
+    SGOV: 40000000000
+    SH: 500000000
+  drop_ineligible_instead_of_padding: true
+
+strategy:
+  name: momentum  # momentum | reversal; momentum remains the live/default strategy
+  momentum_windows: [20, 60]
+  volatility_window: 20
+  trend_filter_sma: 50
+  covariance_window: 60
+  top_n: 4
+  target_annual_volatility: 0.08
+  max_haircut_on_vol_scale: false  # clipping at the position cap may undershoot the target; never re-lever
+  regime:
+    instrument: SPY
+    sma_window: 100
+    risk_off_defensive_gross_cap: 0.30
+  padding:
+    # Target for the planner's padding step. Must be at least the distinct-ticker floor,
+    # otherwise the planner would build books the gate then vetoes in full.
+    min_tickers: 3
+    sequence: [SGOV, IEF]
+    weight_pct_nav: 0.05
+  rebalance:
+    check_at_et: "10:00"
+    min_weight_drift_pct_nav: 0.02
+    trigger_on_membership_change: true
+  exit:
+    atr_window: 14
+    trailing_stop_atr_multiple: 2.5
+    max_stop_loss_pct_nav: 0.0075
+  # Operator decision, 26 Nov: no flatten. The competition result is the value at the 27 Nov 13:00 ET
+  # close, which the dashboard marks; the runs continue as a demo outside the competition. flatten_date
+  # is the last day of runs: they stop at its close.
+  end_of_window:
+    flatten_at_et: "12:30"
+    flatten_date: "2026-12-10"
+    flatten_enabled: false
+
+hedge_sleeve:
+  enabled: true
+  instrument: SH
+  max_weight_pct_nav: 0.15
+  atr_multiple: 2.5
+  max_stop_loss_pct_nav: 0.0075
+  cumulative_loss_disable_pct_starting_nav: 0.01
+  exit_on_regime_flip: true
+  never_hold_with_equity_etf: true
+  note: SH resets daily; multi-day return can drift from -1x the index. See docs/STRATEGY.md.
+
+risk:
+  position:
+    max_gross_exposure: 1.00
+    min_cash_pct_nav: 0.00
+  daily_loss:
+    block_new_entries_pct_nav: 0.015
+    flatten_all_pct_nav: 0.02
+  drawdown_ladder:
+    halve_gross_pct: 0.03
+    flatten_and_halt_pct: 0.05
+    basis: peak_equity_since_window_start
+    reset: manual_only
+  correlation_guard:
+    window: 20
+    max_avg_pairwise_correlation: 0.85
+    gross_cap_when_breached: 0.50
+  consecutive_stop_outs:
+    count: 3
+    block_sessions: 1
+  underperformance_halt:
+    window_loss_pct_nav: 0.03
+    benchmark: SPY
+  kill_switch:
+    kill_file: KILL
+    triggers:
+      - kill_file_present
+      - config_flag
+      - drawdown_limit
+      - account_not_paper
+      - account_not_competition
+      - negative_cash
+      - broker_ledger_mismatch
+      - stale_quote
+      - missing_bar
+      - order_error_burst
+      - post_fill_limit_breach
+    max_order_errors_per_run: 3
+  monitor:
+    interval_minutes: 30
+    # The monitor watches while orders can be placed, so it follows the same session the
+    # gate now allows, stopping 15 minutes before the close.
+    window_et: ["04:00", "19:45"]
+    llm_only_on_breach: true
+
+execution:
+  order_type: limit
+  price_band_bps: 10
+  cancel_after_seconds: 300
+  retries: 1
+  whole_shares: true
+  min_notional_usd: 500
+  idempotency_key: "{date}:{symbol}:{side}"
+  reconcile_after_fill: true
+  broker_protective_stop_if_supported: true
+  partial_fill_policy: retry_residual_once
+
+costs:
+  backtest_bps_per_side: 5
+  fee_aware_variant: true
+
+backtest:
+  start_date: "2019-01-01"
+  end_date: today
+  initial_cash: 100000
+  data_source: yahoo_chart_api  # backtest only; sim data prevails live
+  data_dir: data/cache
+  bars_per_year: 252
+  gate:
+    min_sharpe: 0.7
+    max_drawdown: 0.12
+    # Operator decision, 2026-11-17 (reports/DECISIONS.md, row 2). The gate is still evaluated
+    # and still reads FAIL - Sharpe 0.20 against a 0.70 floor - and every report says so. This
+    # key records what the operator chose to do about a failing gate; nothing in the code reads
+    # it to relax a limit. It is provenance, not a switch, and the thresholds are untouched.
+    on_fail: operator_override
+    override_date: "2026-11-17"
+    override_reason: >-
+      Trading the accepted variant B unchanged for the competition window. An entry with no
+      fills scores nothing on risk-adjusted return and produces no run history for the Cloud
+      Agent criterion; expected P&L is near flat by our own diagnosis (+3.1 bps per trip,
+      profit factor 1.06) and the risk stack bounds the loss.
+
+# ---------------------------------------------------------------------------
+# Broker transport. Values below were read back from the live MCP on 2026-11-17
+# (`tools/list` returned 104 tools); nothing here is inferred.
+# Credentials are never stored here: the OAuth token lives outside the repo.
+# ---------------------------------------------------------------------------
+moomoo:
+  mcp_url: https://mcp.moomoo.com/mcp
+  # OAuth 2.1 metadata, transcribed from the two documents the server publishes and
+  # serves without a token (read 2026-11-17). Code reads these instead of carrying its
+  # own copy, so re-pointing the grant is a config change, not a code change.
+  oauth:
+    issuer: https://mcp.moomoo.com
+    protected_resource_metadata: https://mcp.moomoo.com/.well-known/oauth-protected-resource
+    authorization_server_metadata: https://mcp.moomoo.com/.well-known/oauth-authorization-server
+    authorize_url: https://webapi.moomoo.com/oauth2/authorize/confirm
+    token_url: https://webapi.moomoo.com/oauth2/token
+    registration_url: https://webapi.moomoo.com/oauth2/register
+    code_challenge_method: S256
+    request_scope: "quote:read trade:read trade:write accid:*"
+    scopes_supported: [quote:read, quote:write, trade:read, trade:write, "accid:*"]
+  tool_map: agent_config/mcp_tools.json
+  token_file: ~/.qoder/moomoo-mcp/token.json
+  venue: sim  # sim = paper trading endpoints; live trading is never wired
+  # Not committed: set MOOMOO_ACC_ID, or put it in config.local.yaml (gitignored; see
+  # config.local.example.yaml). Empty makes a live run refuse before it reaches the broker,
+  # and the rehearsal scope refuses too. Nothing in this file identifies an account.
+  acc_id: ""
+  market_id: 100  # 100 = US margin; must match acc_id
+  symbol_market: US
+  kline_max_bars: 370  # server ceiling per quote_history_kline call
+  min_interval_seconds: 2.0  # spacing between tool calls; the server throttles and says "retry after Ns"
+
+schedules:
+  timezone: America/New_York
+  enabled: true  # GO LIVE 2026-11-17, operator (reports/DECISIONS.md row 4)
+  premarket_et: "08:45"
+  rebalance_et: "10:00"
+  close_et: "16:15"
+  monitor_every_minutes: 30
+
+paths:
+  state_dir: state
+  log_dir: logs
+  report_dir: reports
+  dashboard_dir: dashboard
+
+# Public live dashboard (GitHub Pages). After each cloud trading run, tools/run_cloud_session.py
+# rebuilds the page and uploads index.html to publish_repo with DASHBOARD_PUSH_TOKEN (Slack
+# Vault; a fine-grained token with Contents write on that one repository). Slack then links to
+# public_url. Without the token nothing is uploaded and Slack carries no link.
+dashboard:
+  publish_repo: yongkaikeat/moomoo-dashboard
+  public_url: https://yongkaikeat.github.io/moomoo-dashboard/
+
+# A person approves the AI's risk advice in Slack before the rules may use it (tools/approval.py).
+# The ids are identifiers, not secrets; the bot token is SLACK_BOT_TOKEN in the Slack Vault.
+# Empty ids or no token mean nothing can be approved, so the normal plan always runs.
+approval:
+  deadline_et: "09:55"
+  slack_channel_id: C0CJ2F83SEB
+  approver_user_ids: [U0CJ2BEFS07]  # the operator
+
+# Qoder Cloud Agents state ids (docs/QCA_DEPLOYMENT.md). Identifiers, not credentials.
+# The agent, deployment and session ids are in agent_config/qca_spec.json and AGENTS.md §6.
+qca:
+  # tools/run_cloud_session.py defaults. The head is found by its path, control/head.json.
+  cloud_state:
+    store_id: memstore_00vrkiw22d0xtdqiymdk       # authoritative trading state since the 2026-11-19 import
+    report_store_id: memstore_00vrkiw6ao1kxlj7n83i  # run summaries
+    vault_id: vault_00vr8gyj9yww14sdsqqf          # Moomoo grant, rotated in place on refresh
+    credential_id: vcred_00vr8hyypp0jkbny0liy     # MOOMOO_TOKEN_JSON in that Vault
+
+# Verbatim handbook clauses retained for audit. The gate reads the numeric fields
+# above; these strings are what a judge should be able to diff against the handbook.
+competition_rules_verbatim:
+  - "Only U.S.-listed stocks, ETFs, and options may be traded. All other instruments are excluded."
+  - "Trading is available during U.S. pre-market, regular, and after-hours sessions, from 4:00 AM to 8:00 PM ET."
+  - "Each participant starts with USD 100,000 in virtual funds."
+  - "Margin trading and short selling are available."
+  - "Long positions: 50% initial margin; 40% maintenance margin."
+  - "Short positions: 60% initial margin; 50% maintenance margin."
+  - "Interest is charged daily after market close: Margin financing interest: 4.8% per annum; Short-selling interest: 6.0% per annum."
+  - "Stocks priced below USD 1 are not eligible for trading."
+  - "Stocks and options of companies with a market capitalisation below USD 500 million are not eligible for trading."
+  - "A maximum of 200 executed orders per day is permitted. Cancelled or amended orders are not included."
+  - "Participants may hold a maximum of 100 positions at any one time."
+  - "Exposure to any single stock may not exceed 40% of total account assets. This limit will not apply where it is exceeded solely due to price movements or option exercise."
+  - "If remaining account liquidity falls below zero during trading hours, the system may initiate forced liquidation."
+  - "All trades must be placed in the dedicated competition paper trading account."
+  - "The use of any Reset Card, revival feature, or equivalent mechanism to restore virtual funds is strictly prohibited during the competition."
+  - "Where there is any discrepancy between simulated market data or results and the actual market, the simulation system records and results will prevail."
+  - "Final results will be calculated using regular-market closing prices on the final competition day."
+  - "Trades executed during after-hours trading on the final day will not be included in competition results."
+  - "Weekly return figures are based on prices as of 10:00 PM ET each Friday."

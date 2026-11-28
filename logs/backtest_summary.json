@@ -1,0 +1,205 @@
+{
+  "A": {
+    "settings": {
+      "start": "2019-01-01",
+      "end": "2026-11-17",
+      "cost_bps": 5.0,
+      "with_sleeve": false,
+      "fee_model": "bps",
+      "risk_overlay": false,
+      "no_stops": false
+    },
+    "metrics": {
+      "start": "2019-01-02",
+      "end": "2026-11-16",
+      "sessions": 1980,
+      "total_return": 0.066849,
+      "cagr": 0.008274,
+      "volatility": 0.055731,
+      "sharpe": 0.1757,
+      "sortino": 0.2378,
+      "max_drawdown": -0.113722,
+      "calmar": 0.0728,
+      "turnover": 63.7271,
+      "best_day": 0.01365,
+      "worst_day": -0.017469,
+      "hit_rate": 0.4715
+    },
+    "benchmark": {
+      "start": "2019-01-02",
+      "end": "2026-11-16",
+      "sessions": 1980,
+      "total_return": 2.314423,
+      "cagr": 0.164842,
+      "volatility": 0.192319,
+      "sharpe": 0.89,
+      "sortino": 1.2587,
+      "max_drawdown": -0.337173,
+      "calmar": 0.4889,
+      "turnover": 0.0,
+      "best_day": 0.105019,
+      "worst_day": -0.109424,
+      "hit_rate": 0.5523
+    },
+    "trades": 5102,
+    "traded_notional": 50852218.41,
+    "sleeve_realized": 0.0,
+    "stop_outs": 1020,
+    "halts": 0,
+    "notes": [
+      "hedge sleeve disabled for this run",
+      "live-only overlays (daily-loss halt, drawdown ladder, underperformance halt) are excluded from this return series; see docs/RISK.md \u00a74 for why"
+    ]
+  },
+  "B": {
+    "settings": {
+      "start": "2019-01-01",
+      "end": "2026-11-17",
+      "cost_bps": 5.0,
+      "with_sleeve": true,
+      "fee_model": "bps",
+      "risk_overlay": false,
+      "no_stops": false
+    },
+    "metrics": {
+      "start": "2019-01-02",
+      "end": "2026-11-16",
+      "sessions": 1980,
+      "total_return": 0.080172,
+      "cagr": 0.009869,
+      "volatility": 0.055718,
+      "sharpe": 0.2041,
+      "sortino": 0.2776,
+      "max_drawdown": -0.113994,
+      "calmar": 0.0866,
+      "turnover": 64.3008,
+      "best_day": 0.013666,
+      "worst_day": -0.017461,
+      "hit_rate": 0.4715
+    },
+    "benchmark": {
+      "start": "2019-01-02",
+      "end": "2026-11-16",
+      "sessions": 1980,
+      "total_return": 2.314423,
+      "cagr": 0.164842,
+      "volatility": 0.192319,
+      "sharpe": 0.89,
+      "sortino": 1.2587,
+      "max_drawdown": -0.337173,
+      "calmar": 0.4889,
+      "turnover": 0.0,
+      "best_day": 0.105019,
+      "worst_day": -0.109424,
+      "hit_rate": 0.5523
+    },
+    "trades": 5138,
+    "traded_notional": 51990987.37,
+    "sleeve_realized": -1048.17,
+    "stop_outs": 1035,
+    "halts": 0,
+    "notes": [
+      "live-only overlays (daily-loss halt, drawdown ladder, underperformance halt) are excluded from this return series; see docs/RISK.md \u00a74 for why"
+    ]
+  },
+  "C": {
+    "settings": {
+      "start": "2019-01-01",
+      "end": "2026-11-17",
+      "cost_bps": 5.0,
+      "with_sleeve": true,
+      "fee_model": "handbook",
+      "risk_overlay": false,
+      "no_stops": false
+    },
+    "metrics": {
+      "start": "2019-01-02",
+      "end": "2026-11-16",
+      "sessions": 1980,
+      "total_return": 0.026619,
+      "cagr": 0.003351,
+      "volatility": 0.055747,
+      "sharpe": 0.0879,
+      "sortino": 0.1189,
+      "max_drawdown": -0.125859,
+      "calmar": 0.0266,
+      "turnover": 64.2946,
+      "best_day": 0.013657,
+      "worst_day": -0.017491,
+      "hit_rate": 0.4669
+    },
+    "benchmark": {
+      "start": "2019-01-02",
+      "end": "2026-11-16",
+      "sessions": 1980,
+      "total_return": 2.314423,
+      "cagr": 0.164842,
+      "volatility": 0.192319,
+      "sharpe": 0.89,
+      "sortino": 1.2587,
+      "max_drawdown": -0.337173,
+      "calmar": 0.4889,
+      "turnover": 0.0,
+      "best_day": 0.105019,
+      "worst_day": -0.109424,
+      "hit_rate": 0.5523
+    },
+    "trades": 5149,
+    "traded_notional": 50639806.41,
+    "sleeve_realized": -1043.81,
+    "stop_outs": 1035,
+    "halts": 0,
+    "notes": [
+      "live-only overlays (daily-loss halt, drawdown ladder, underperformance halt) are excluded from this return series; see docs/RISK.md \u00a74 for why"
+    ]
+  },
+  "D": {
+    "settings": {
+      "start": "2019-01-01",
+      "end": "2026-11-17",
+      "cost_bps": 5.0,
+      "with_sleeve": true,
+      "fee_model": "bps",
+      "risk_overlay": true,
+      "no_stops": false
+    },
+    "metrics": {
+      "start": "2019-01-02",
+      "end": "2026-11-16",
+      "sessions": 1980,
+      "total_return": -0.025939,
+      "cagr": -0.003341,
+      "volatility": 0.017722,
+      "sharpe": -0.18,
+      "sortino": -0.2382,
+      "max_drawdown": -0.051958,
+      "calmar": -0.0643,
+      "turnover": 8.8133,
+      "best_day": 0.008728,
+      "worst_day": -0.013474,
+      "hit_rate": 0.047
+    },
+    "benchmark": {
+      "start": "2019-01-02",
+      "end": "2026-11-16",
+      "sessions": 1980,
+      "total_return": 2.314423,
+      "cagr": 0.164842,
+      "volatility": 0.192319,
+      "sharpe": 0.89,
+      "sortino": 1.2587,
+      "max_drawdown": -0.337173,
+      "calmar": 0.4889,
+      "turnover": 0.0,
+      "best_day": 0.105019,
+      "worst_day": -0.109424,
+      "hit_rate": 0.5523
+    },
+    "trades": 718,
+    "traded_notional": 6760257.32,
+    "sleeve_realized": -1030.76,
+    "stop_outs": 75,
+    "halts": 1790,
+    "notes": []
+  }
+}

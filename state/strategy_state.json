@@ -1,0 +1,61 @@
+{
+  "account_id": "Moomoo x Qoder AI Paper Trading Agent Challenge|paper",
+  "benchmark_start_price": 739.95,
+  "consecutive_stop_outs": 0,
+  "correlation_gross_cap": null,
+  "day_date": "2026-11-18",
+  "day_order_errors": 0,
+  "day_orders_executed": 4,
+  "day_realized_pnl": 0.0,
+  "day_start_nav": 100063.073,
+  "flatten_done": false,
+  "halt_reason": "",
+  "halted": false,
+  "hedge_cum_pnl": -1.7740000000005125,
+  "hedge_disabled": false,
+  "hedge_disabled_reason": "",
+  "holdings": {
+    "IEF": {
+      "entry_date": "2026-11-17",
+      "entry_price": 90.45067114093959,
+      "highest_close": 90.485,
+      "qty": 149,
+      "sleeve": "padding",
+      "symbol": "IEF"
+    },
+    "SGOV": {
+      "entry_date": "2026-11-17",
+      "entry_price": 100.573,
+      "highest_close": 100.573,
+      "qty": 44,
+      "sleeve": "padding",
+      "symbol": "SGOV"
+    },
+    "SH": {
+      "entry_date": "2026-11-17",
+      "entry_price": 33.543,
+      "highest_close": 33.543,
+      "qty": 399,
+      "sleeve": "hedge",
+      "symbol": "SH"
+    },
+    "TLT": {
+      "entry_date": "2026-11-18",
+      "entry_price": 79.864,
+      "highest_close": 79.864,
+      "qty": 169,
+      "sleeve": "core",
+      "symbol": "TLT"
+    }
+  },
+  "last_rebalance": "2026-11-18",
+  "last_regime": "risk-off",
+  "last_session": "2026-11-18",
+  "no_entry_until": null,
+  "peak_nav": 100290.211,
+  "sleeve_starting_nav": 100000.0,
+  "starting_nav": 100000.0,
+  "target_weights": {},
+  "version": 2,
+  "window_start": "2026-11-17"
+}

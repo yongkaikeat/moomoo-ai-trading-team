@@ -1,0 +1,32 @@
+{
+  "actions": [
+    "cancel_open_orders",
+    "flatten",
+    "pause_schedules",
+    "incident_report"
+  ],
+  "engaged": false,
+  "engaged_at": "2026-11-17T18:01:34+08:00",
+  "engaged_by": "monitor",
+  "reason": "",
+  "resets": [
+    {
+      "at": "2026-11-17T14:57:00+08:00",
+      "note": "Manual reset clears local control state only. It does not restore virtual funds, and no Reset Card or revival feature may be used (handbook \u00a710).",
+      "operator": "<your name>",
+      "reason": "competition account 5829882 confirmed"
+    },
+    {
+      "at": "2026-11-17T19:17:45+08:00",
+      "note": "Manual reset clears local control state only. It does not restore virtual funds, and no Reset Card or revival feature may be used (handbook \u00a710).",
+      "operator": "YOUR_NAME",
+      "reason": "Daily-bar freshness fix reviewed; resume authorized"
+    },
+    {
+      "at": "2026-11-17T20:32:50+08:00",
+      "note": "Manual reset clears local control state only. It does not restore virtual funds, and no Reset Card or revival feature may be used (handbook \u00a710).",
+      "operator": "YOUR_NAME",
+      "reason": "Daily-bar freshness fix reviewed; resume authorized"
+    }
+  ]
+}

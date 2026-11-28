@@ -1,0 +1,3 @@
+PyYAML==6.0.3
+pytest==9.2.0
+exchange-calendars==4.13.3
