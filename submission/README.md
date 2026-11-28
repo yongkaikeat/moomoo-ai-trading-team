@@ -22,7 +22,7 @@ $100,000 start, ended at $98,476.92, −1.52%.
 | Demo | [`demo/dashboard.png`](demo/dashboard.png): the dashboard with the result at the cut-off; [`demo/slack-approval.png`](demo/slack-approval.png): the AI recommends a 15% cut on 23 Nov, the operator replies `approve`, and the next run uses it; [`demo/slack-failure.png`](demo/slack-failure.png): a run blocked by bad Moomoo data on 24 Nov, the skipped runs after it, and the first normal run after the fix; the [live dashboard](https://yongkaikeat.github.io/moomoo-dashboard/) |
 | What worked, what failed, and why | the two sections below; deck Appendix G; the full change log in [`AGENTS.md`](../AGENTS.md) §5 |
 
-The public repository is a one-commit snapshot of the private repository that the cloud runs
+The public repository is a snapshot of the private repository that the cloud runs
 clone, so the commit IDs quoted in `AGENTS.md` and the docs refer to that private history.
 
 The logs are a copy of the cloud store, the only source of trading state since 19 Nov. They end
