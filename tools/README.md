@@ -35,11 +35,16 @@ to run without one), **dev** means anyone working on the code.
 | `qca_deploy` | `plan` compares `agent_config/qca_spec.json` with QCA; `apply --confirm` creates agent versions and updates deployments, keeping each deployment's status | operator | QCA agents and deployments |
 | `qca_export` | writes `agent_config/qca_live.json`, the live agents, deployments and environment (GET only) | operator, dev | that file |
 | `agent_cards` | writes the live part of each `agents/*.md` card from the export; `--check` fails on drift | dev | `agents/` |
-| `agent_local` | runs a deployment in a local container with the pinned legacy validation backend; `e2e` runs all six; `gate` must pass before a deploy. Backend migration is deferred, and the current gate is stale until a fresh valid-window E2E run | operator | `reports/LOCAL_E2E.json` |
+| `agent_local` | runs a deployment in a local Linux container with Qoder CLI 1.1.89; `e2e` runs all six; `gate` must pass before a deploy. It accepts only matching Qoder backend/version/schema evidence, so the pre-migration results are rejected until a fresh valid-window E2E run | operator | `reports/LOCAL_E2E.json` |
 | `cloud_admin` | `import` (the cutover), `pin` (accept new code), `enable` (orders on); terminal only | operator | the QCA store's control record |
 | `cloud_checkpoint`, `qca_state` | the store: checksummed snapshots, append-only logs, single-writer ownership, secret checks | library | — |
 | `qca_runs` | read-only run history for the dashboard | library | — |
 | `qca_acceptance` | the two-sandbox, broker-free persistence test run on 2026-11-18 | operator | a validation store |
+
+`agent_local` authenticates headlessly with a Qoder Personal Access Token in the gitignored `.env`
+under `QODER_PERSONAL_ACCESS_TOKEN`; Docker receives it by name only. The run uses an empty
+`--config-dir`, project-only settings, sha-checked skill archives under `.qoder/skills`, and a
+normalized stream-json audit. Do not run `run` or `e2e` outside an operator-approved schedule slot.
 
 ## Broker, research and packaging
 

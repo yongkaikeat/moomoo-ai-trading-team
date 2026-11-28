@@ -57,8 +57,15 @@ data inlined, so it works from `file://` with no server and no build step.
 | `python -m tools.run_session --broker moomoo` | the same session against the live paper account (dry run) | same, plus MCP reads |
 | `python -m tools.report [--session DATE]` | performance or per-session report | `reports/PERFORMANCE.md`, `reports/session-<date>.md` |
 | `python -m tools.build_dashboard` | static dashboard | `dashboard/index.html` |
+| `python -m tools.agent_local plan <deployment>` | map one QCA deployment to Qoder CLI 1.1.89 without running it | — |
+| `python -m tools.agent_local gate` | require fresh Qoder-backed Docker E2E evidence for all six deployments | — |
 | `python -m pytest -q` | the suite | — |
 | `touch KILL` | engages the kill switch on the next evaluation | `logs/incidents.jsonl` |
+
+The local E2E gate uses Qoder CLI 1.1.89 and `QODER_PERSONAL_ACCESS_TOKEN` from the gitignored
+`.env`. Its saved evidence names the backend, CLI version and event-schema version; results from
+before the migration are rejected. Only the operator runs `agent_local run` or `e2e`, inside an
+approved schedule slot.
 
 ## Layout
 

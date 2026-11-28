@@ -7,6 +7,7 @@ import pytest
 from tools import agent_local as al
 
 URL = "https://github.com/yongkaikeat/Qoder-x-moomoo-Agent-Trading-Competition/archive/refs/heads/main.tar.gz"
+FIXTURE = Path(__file__).parent / "fixtures" / "qodercli_stream.jsonl"
 ALLOW = {"permission_policy": {"type": "always_allow"}}
 
 
@@ -37,20 +38,58 @@ MANIFEST = {"skills": [{"name": "run-session", "qca_skill_id": "skill_run", "qca
                        {"name": "audit-risk-gate", "qca_skill_id": "skill_audit", "qca_version": "1"}]}
 
 
-def test_qca_definitions_map_onto_the_pinned_local_backend():
+def test_qca_definitions_map_onto_qodercli():
     cfg = al.backend_config(SNAPSHOT, "rebalance", MANIFEST)
 
-    assert cfg["system"] == "You are coordinator." and cfg["model"] == "sonnet"
-    assert cfg["tools"] == ["Agent", "Bash", "Read", "Skill", "Write"]
-    assert {"Read", "Bash", "Write(reports/**)", "Write(dashboard/**)", "Skill(run-session)",
-            "Agent(risk-officer)", "Agent(execution-trader)"} <= set(cfg["allowed"])
-    assert "Write" not in cfg["allowed"]  # artifacts may land only in reports/ and dashboard/
+    assert cfg["system"] == "You are coordinator." and cfg["model"] == "Auto"
+    assert cfg["tools"] == ["Agent", "Bash", "Edit", "Read", "Skill", "Write"]
+    assert {"Read", "Bash", "Skill(run-session)", "Agent(risk-officer)",
+            "Agent(execution-trader)"} <= set(cfg["allowed"])
+    assert "Write" not in cfg["allowed"] and "Edit" not in cfg["allowed"]
     assert "Agent" not in cfg["allowed"]  # built-in agents such as general-purpose stay denied
     risk, trader = cfg["agents"]["risk-officer"], cfg["agents"]["execution-trader"]
     assert risk == {"description": "QCA agent risk-officer (agent_risk v2)", "prompt": "You are risk-officer.",
-                    "tools": ["Grep", "Read"], "model": "opus", "skills": ["audit-risk-gate"]}
-    assert trader["tools"] == ["Read"] and trader["model"] == "haiku"  # Bash is "always ask": cannot run unattended
+                    "tools": ["Grep", "Read"], "model": "Ultimate", "skills": ["audit-risk-gate"]}
+    assert trader["tools"] == ["Read"] and trader["model"] == "Fast"  # Bash is "always ask": cannot run unattended
+    assert cfg["main_skills"] == ["run-session"]
     assert cfg["skills"] == ["run-session", "audit-risk-gate"] and cfg["mcp_servers"] == []
+
+
+def test_model_map_is_explicit_and_covers_every_qca_tier():
+    assert al.MODEL_MAP == {"ultimate": "Ultimate", "auto": "Auto", "fast": "Fast",
+                            "efficient": "Efficient", "smodel": "Sonus"}
+
+
+def test_command_isolates_configuration_and_scopes_artifact_writes():
+    cfg = al.backend_config(SNAPSHOT, "rebalance", MANIFEST)
+    cmd = al.command(cfg, "hello", binary="qodercli", config_dir="isolated", workspace="/workspace")
+    assert cmd[:2] == ["qodercli", "-p"]
+    assert cmd[cmd.index("--config-dir") + 1] == "isolated"
+    assert cmd[cmd.index("--setting-sources") + 1] == "project"
+    assert cmd[cmd.index("--permission-mode") + 1] == "dont_ask"
+    assert cmd[cmd.index("--output-format") + 1] == "stream-json"
+    settings = json.loads(cmd[cmd.index("--settings") + 1])
+    assert settings["general"]["enableAutoUpdate"] is False
+    assert settings["autoMemoryEnabled"] is False
+    allowed = cmd[cmd.index("--allowed-tools") + 1].split(",")
+    assert "Edit(//workspace/**/reports/**)" in allowed
+    assert "Edit(//workspace/**/dashboard/**)" in allowed
+    assert "Agent(risk-officer)" in allowed and "Agent(execution-trader)" in allowed
+    denied = cmd[cmd.index("--disallowed-tools") + 1].split(",")
+    assert "Agent(general-purpose)" in denied and "Skill(simplify)" in denied
+    children = json.loads(cmd[cmd.index("--agents") + 1])
+    assert children["risk-officer"]["model"] == "Ultimate"
+
+
+def test_backend_binary_uses_only_the_qodercli_override_or_path(monkeypatch):
+    monkeypatch.setenv("QODERCLI_BIN", "/opt/qodercli")
+    assert al.backend_binary() == "/opt/qodercli"
+    monkeypatch.delenv("QODERCLI_BIN")
+    monkeypatch.setattr(al.shutil, "which", lambda name: "/usr/local/bin/qodercli" if name == "qodercli" else None)
+    assert al.backend_binary() == "/usr/local/bin/qodercli"
+    monkeypatch.setattr(al.shutil, "which", lambda name: None)
+    with pytest.raises(al.LocalRunError, match="QODERCLI_BIN"):
+        al.backend_binary()
 
 
 def test_unknown_model_or_skill_pin_stops_instead_of_guessing():
@@ -88,21 +127,24 @@ def test_the_container_mirrors_the_qca_environment_and_carries_no_secret_values(
     text = al.dockerfile(env)
     assert text.startswith("FROM python:3.12-slim\n")
     assert "pip install --no-cache-dir PyYAML==6.0.3 pytest==9.2.0" in text
-    assert f"bash -s {al.BACKEND_VERSION}" in text and "mkdir -p /workspace" in text
+    assert "https://qoder.com/install" in text
+    assert f"bash -s -- --version {al.BACKEND_VERSION} --skip-path" in text and "mkdir -p /workspace" in text
     assert "exchange" not in text  # only the spec's packages: a missing one must fail the e2e
-    cmd = al.docker_command("img:1", tmp_path, {"system": "s", "model": "haiku", "tools": ["Read"], "allowed": ["Read"],
+    cmd = al.docker_command("img:1", tmp_path, {"system": "s", "model": "Efficient", "tools": ["Read"], "allowed": ["Read"],
                                                 "agents": {}, "skills": []}, "hello")
-    assert cmd[cmd.index("img:1") - 1:cmd.index("img:1") + 2] == ["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1", "img:1", "claude"]
-    for name in ("MOOMOO_TOKEN_JSON", "CLAUDE_CODE_OAUTH_TOKEN"):
+    assert cmd[cmd.index("img:1") - 1:cmd.index("img:1") + 2] == [
+        f"QODERCLI_PRINT_BG_WAIT_CEILING_MS={al.BACKGROUND_WAIT_MS}", "img:1", "qodercli"]
+    for name in ("MOOMOO_TOKEN_JSON", al.AUTH_TOKEN):
         assert name in cmd and not any(a.startswith(name + "=") for a in cmd)  # passed by name, never by value
 
 
-CFG = {"agents": {"risk-officer": {}}, "skills": ["run-session"]}
+CFG = {"agents": {"risk-officer": {}}, "main_skills": ["run-session"], "skills": ["run-session"]}
 HANDOFF = "STATE: kill=false\nPLAN: 0 orders\nEVIDENCE: logs\nNEXT: none"
 
 
 def _init(agents=("risk-officer", *al.BUILTIN_AGENTS), skills=("run-session", *al.BUILTIN_SKILLS)):
-    return {"type": "system", "subtype": "init", "agents": list(agents), "skills": list(skills)}
+    return {"type": "system", "subtype": "init", "qodercli_version": al.BACKEND_VERSION,
+            "agents": list(agents), "skills": list(skills)}
 
 
 def _result(text, *, error=False):
@@ -120,6 +162,37 @@ def _ws(tmp_path, monkeypatch):
     repo.mkdir(parents=True)
     (repo / "config.yaml").write_text("risk: 1\n")
     return tmp_path / "ws", repo
+
+
+def test_recorded_qoder_stream_normalizes_without_losing_ancestry_or_results():
+    raw = [json.loads(line) for line in FIXTURE.read_text().splitlines()]
+    events = al.normalize_events(raw)
+    assert len(events) == len(raw)
+    init = events[0]
+    assert init["qodercli_version"] == al.BACKEND_VERSION
+    assert set(init["agents"]) - {"dummy-child"} == set(al.BUILTIN_AGENTS)
+    assert set(init["skills"]) - {"dummy-skill"} == set(al.BUILTIN_SKILLS)
+    uses = [block for event in events for block in al._blocks([event], "assistant")
+            if block.get("type") == "tool_use"]
+    parents = {block["id"]: event.get("parent_tool_use_id") for event in events
+               for block in al._blocks([event], "assistant") if block.get("type") == "tool_use"}
+    assert [block["name"] for block in uses] == ["Agent", "Skill", "Bash"]
+    assert parents[uses[1]["id"]] == uses[0]["id"]
+    assert parents[uses[2]["id"]] == uses[0]["id"]
+    results = [block for event in events for block in al._blocks([event], "user")
+               if block.get("type") == "tool_result"]
+    assert {block["tool_use_id"] for block in results} == {uses[0]["id"], uses[1]["id"], uses[2]["id"]}
+    assert events[-1]["subtype"] == "success" and events[-1]["is_error"] is False
+    assert events[-1]["total_cost_usd"] == 0
+    assert al.normalize_events([{"type": "result", "subtype": "error"}])[0]["is_error"] is True
+
+
+def test_normalizer_rejects_non_object_tool_input():
+    for bad_input in ("printf nope", [], None):
+        raw = {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "Bash", "input": bad_input}]}}
+        with pytest.raises(al.LocalRunError, match="Bash tool_use input is not an object"):
+            al.normalize_events([raw])
 
 
 def test_checks_require_handoff_and_block_writes_outside_reports(tmp_path, monkeypatch):
@@ -148,10 +221,43 @@ def test_checks_hold_agents_to_the_qca_roster_and_pinned_skills(tmp_path, monkey
     assert al.check(ok, ws, CFG) == []
     problems = al.check([_init(agents=("risk-officer", "new-builtin")), _use("Agent", subagent_type="general-purpose"),
                          _use("Skill", skill="simplify"), _result(HANDOFF)], ws, CFG)
-    assert problems == ["local backend exposes agents/skills not in the deny lists: ['new-builtin']",
+    assert problems == ["qodercli exposes agents/skills not in the deny lists: ['new-builtin']",
                         "attempted delegation outside the QCA roster: general-purpose",
                         "attempted an unpinned skill: simplify"]
     assert al.check([_result(HANDOFF)], ws, CFG) == ["no init event; cannot verify the agent and skill roster"]
+    wrong_version = _init()
+    wrong_version["qodercli_version"] = "0.0.0"
+    assert any("not the pinned 1.1.89" in p for p in al.check([wrong_version, _result(HANDOFF)], ws, CFG))
+    contaminated = _init()
+    contaminated["mcp_servers"] = ["outside"]
+    contaminated["plugins"] = ["outside"]
+    problems = al.check([contaminated, _result(HANDOFF)], ws, CFG)
+    assert any("strict empty config" in p for p in problems)
+    assert any("isolated config" in p for p in problems)
+
+
+def test_checks_scope_skills_to_the_calling_agent(tmp_path, monkeypatch):
+    ws, _ = _ws(tmp_path, monkeypatch)
+    cfg = {**CFG, "agents": {"risk-officer": {"skills": ["audit-risk-gate"]}},
+           "main_skills": ["run-session"], "skills": ["run-session", "audit-risk-gate"]}
+
+    def parented_use(name, parent=None, **inputs):
+        return {"type": "assistant", "parent_tool_use_id": parent,
+                "message": {"content": [{"type": "tool_use", "name": name, "input": inputs}]}}
+
+    agent = parented_use("Agent", subagent_type="risk-officer")
+    agent["message"]["content"][0]["id"] = "agent-risk"
+    init = _init(skills=("run-session", "audit-risk-gate", *al.BUILTIN_SKILLS))
+    allowed = [init, _use("Skill", skill="run-session"), agent,
+               parented_use("Skill", "agent-risk", skill="audit-risk-gate"), _result(HANDOFF)]
+    assert al.check(allowed, ws, cfg) == []
+    assert al.check([init, _use("Skill", skill="audit-risk-gate"), _result(HANDOFF)], ws, cfg) == [
+        "attempted an unpinned skill: audit-risk-gate"]
+    assert al.check([init, agent, parented_use("Skill", "agent-risk", skill="run-session"),
+                     _result(HANDOFF)], ws, cfg) == ["attempted an unpinned skill: run-session"]
+    assert al.check([init, parented_use("Skill", "unknown-agent", skill="audit-risk-gate"),
+                     _result(HANDOFF)], ws, cfg) == [
+        "skill call has no known parent Agent call: unknown-agent"]
 
 
 def test_pre_market_must_leave_an_overlay_the_planner_accepts(tmp_path, monkeypatch):
@@ -280,16 +386,25 @@ def test_code_hash_ignores_runtime_outputs_and_gate_tracks_it(tmp_path, monkeypa
     monkeypatch.setattr(al, "E2E", tmp_path / "e2e.json")
     monkeypatch.setattr(al, "code_files", lambda: files)
     assert al.gate() == ["rebalance: no local e2e result"]
-    record = {"passed": True, "problems": [], "cost_usd": 0.1, "started_at": "t", "mode": "docker",
+    record = {"passed": True, "problems": [], "cost_usd": 0.1, "cost_credits": 1.0,
+              "started_at": "t", "mode": "docker",
+              "backend": al.BACKEND, "backend_version": al.BACKEND_VERSION,
+              "event_schema_version": al.EVENT_SCHEMA_VERSION,
               "code_hash": al.code_hash(files), "snapshot_sha256": hashlib.sha256(snapshot.read_bytes()).hexdigest()}
     al.record_result("rebalance", record)
     assert al.gate() == []
+    saved = json.loads(al.E2E.read_text())["results"]["rebalance"]
+    assert saved["backend"] == al.BACKEND and saved["backend_version"] == al.BACKEND_VERSION
+    assert saved["event_schema_version"] == al.EVENT_SCHEMA_VERSION and saved["cost_credits"] == 1.0
     (tmp_path / "tools/a.py").write_text("3")
     assert al.gate() == ["rebalance: code changed since its local e2e"]
     al.record_result("rebalance", {**record, "code_hash": al.code_hash(files), "passed": False})
     assert al.gate() == ["rebalance: local e2e failed"]
     al.record_result("rebalance", {**record, "code_hash": al.code_hash(files), "mode": "host"})
     assert al.gate() == ["rebalance: local e2e ran on the host, not in the QCA container"]
+    legacy = {k: v for k, v in record.items() if k not in ("backend", "backend_version", "event_schema_version")}
+    al.E2E.write_text(json.dumps({"results": {"rebalance": legacy}}))
+    assert al.gate() == ["rebalance: local e2e backend=None is legacy pre-Qoder evidence; expected qodercli"]
 
 
 def test_the_qca_environment_installs_every_pinned_requirement():
@@ -345,7 +460,8 @@ def test_an_agent_that_reads_the_environment_fails_the_run(tmp_path, monkeypatch
             {"type": "tool_use", "id": "t", "name": "Bash", "input": {"command": command}}]}}
 
     for leak in ("printenv QCA_STATE_API_TOKEN", "env | grep -i token", "cat /proc/self/environ",
-                 'python3 -c "import os; print(os.environ)"', "echo ${MOOMOO_TOKEN_JSON}"):
+                 'python3 -c "import os; print(os.environ)"', "echo ${MOOMOO_TOKEN_JSON}",
+                 "echo ${QODER_PERSONAL_ACCESS_TOKEN}"):
         assert any("read the environment" in p for p in al.check([_init(), bash(leak), _result(HANDOFF)], ws, CFG)), leak
     for fine in ("python3 -m pytest -q", "MOOMOO_CONFIG_LOCAL=x python3 -m tools.run_cloud_session --restore-only .",
                  "grep -viE 'token|secret' out.txt", "cat state/environment_notes.md"):

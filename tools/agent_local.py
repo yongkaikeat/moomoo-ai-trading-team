@@ -1,18 +1,21 @@
-"""Run QCA deployments locally with the pinned legacy validation backend.
+"""Run QCA deployments locally with the pinned Qoder CLI.
 
     python -m tools.agent_local plan risk-monitor   # print the mapped command; runs nothing
     python -m tools.agent_local run research-run    # one deployment, end to end
     python -m tools.agent_local e2e                 # all six; writes reports/LOCAL_E2E.json
     python -m tools.agent_local gate                # exit 0 only if that e2e matches the code now
 
-Mapping, QCA -> local backend:
+Mapping, QCA -> Qoder CLI:
   system                      -> --system-prompt (replaces the default prompt)
-  enabled_tools, policy allow -> --tools + --allowed-tools under --permission-mode dontAsk;
+  enabled_tools, policy allow -> --tools + --allowed-tools under --permission-mode dont_ask;
                                  an "ask" tool cannot run unattended, as in a scheduled QCA run
+  DeliverArtifacts            -> Write/Edit, allowed only below reports/ and dashboard/
   multiagent children         -> --agents, each with its own prompt, tools, model and skills
   mcp_servers []              -> --strict-mcp-config with an empty config
-  custom skill pins           -> the same sha-checked dist/skills archives in the backend skill directory
+  custom skill pins           -> the same sha-checked dist/skills archives in .qoder/skills
   model tier                  -> MODEL_MAP
+  user configuration          -> an empty --config-dir and --setting-sources project
+  headless authentication     -> QODER_PERSONAL_ACCESS_TOKEN
 Local-only substitutions, listed in every run record: a github_repository resource (or a GitHub
 tarball URL) becomes a tarball of the working tree, extracted at the mount path before the agents start,
 /workspace moves into the scratch workspace, and --no-dry-run and --execute are dropped. The real
@@ -54,26 +57,32 @@ TARBALL_URLS = (f"https://github.com/{REPO}/archive/refs/heads/main.tar.gz",
                 f"https://codeload.github.com/{REPO}/tar.gz/refs/heads/main",
                 f"https://codeload.github.com/{REPO}/tar.gz/main")
 SANDBOX_ROOT = "/workspace"  # QCA's sandbox directory; locally it lives inside the scratch workspace
-# The QCA container: Linux, the spec's packages only, no host files. The local backend is pinned to
-# the version BUILTIN_AGENTS / BUILTIN_SKILLS were read from.
-BACKEND_VERSION = "2.1.326"
+# The QCA container: Linux, the spec's packages only, no host files. The CLI is pinned to the
+# version BUILTIN_AGENTS / BUILTIN_SKILLS were read from.
+BACKEND = "qodercli"
+BACKEND_VERSION = "1.1.89"
+EVENT_SCHEMA_VERSION = "qoder-stream-json-v1"
+AUTH_TOKEN = "QODER_PERSONAL_ACCESS_TOKEN"
+BACKGROUND_WAIT_MS = "1800000"  # headless background wind-down; matches the default run timeout
 IMAGE = "moomoo-qca-e2e"
 CONTAINER_RUN = "/home/agent/run"
-# One explicit table; a tier not listed here stops the run instead of being guessed.
-MODEL_MAP = {"ultimate": "opus", "auto": "sonnet", "fast": "haiku", "efficient": "haiku", "smodel": "opus"}
-# DeliverArtifacts returns files; locally it may write only where AGENTS.md §2 lets agents write.
-TOOL_MAP = {"DeliverArtifacts": ("Write", ["Write(reports/**)", "Write(dashboard/**)"])}
+# One explicit table; a tier not listed here stops the run instead of being guessed. Sonus is the
+# listed Qoder model with the same 8x reference factor as QCA's smodel tier.
+MODEL_MAP = {"ultimate": "Ultimate", "auto": "Auto", "fast": "Fast", "efficient": "Efficient", "smodel": "Sonus"}
+# DeliverArtifacts returns files; locally Qoder's Write and Edit tools need absolute Edit(...) rules.
+TOOL_MAP = {"DeliverArtifacts": (("Write", "Edit"), [])}
 BROKER_SUBSTITUTIONS = (("--broker moomoo --no-dry-run", "--broker moomoo"), (" --execute", ""))  # dry run only
 HANDOFF = ("STATE:", "EVIDENCE:", "NEXT:")
 HANDOFF_SECOND = ("PLAN:", "FINDING:", "REPORTS:")  # each role names its second line
 # What the pinned local backend adds on its own (from a run's init event). QCA agents see none
 # of it, so it is denied; `check` fails any run whose init event lists something not covered here,
 # so a new backend version cannot widen the roster silently.
-BUILTIN_AGENTS = ("claude", "Explore", "general-purpose", "Plan", "statusline-setup")
-BUILTIN_SKILLS = ("design", "design-sync", "dataviz", "update-config", "verify", "debug", "code-review",
-                  "simplify", "batch", "fewer-permission-prompts", "doctor", "loop", "schedule",
-                  "claude-api", "run", "run-skill-generator", "plugin-authoring",
-                  "deep-research", "workflow-authoring")  # the last two: the Linux build in the container
+BUILTIN_AGENTS = ("general-purpose", "statusline-setup", "Explore", "Plan", "qoder-guide")
+BUILTIN_SKILLS = ("simplify", "debug", "quest", "batch", "mcp-config", "loop", "run", "verify",
+                  "run-skill-generator", "workflow-authoring", "agent-creator", "hook-config",
+                  "skill-creator", "security-scan", "imagegen", "sites:sites-build-agent-app",
+                  "sites:sites-building", "sites:sites-hosting", "sites:sites-management", "sdk",
+                  "deep-research")
 ENV_KEEP = ("PATH", "HOME", "USER", "LOGNAME", "SHELL", "LANG", "LC_ALL", "TERM", "TMPDIR")
 
 
@@ -129,12 +138,17 @@ def model_of(agent: dict) -> str:
     return MODEL_MAP[model]
 
 
+def mapped_tool_names(name: str) -> tuple[str, ...]:
+    tool, _rules = TOOL_MAP.get(name, (name, []))
+    return (tool,) if isinstance(tool, str) else tuple(tool)
+
+
 def mapped_tools(policies: dict[str, str]) -> tuple[list[str], list[str]]:
     """(tools the agent can see, rules that run without a person)."""
     visible, allowed = set(), []
     for name, policy in policies.items():
-        tool, rules = TOOL_MAP.get(name, (name, [name]))
-        visible.add(tool)
+        _tool, rules = TOOL_MAP.get(name, (name, [name]))
+        visible.update(mapped_tool_names(name))
         if policy == "always_allow":
             allowed += rules
     return sorted(visible), allowed
@@ -168,7 +182,8 @@ def backend_config(snapshot: dict, deployment: str, manifest: dict) -> dict:
             "description": f"QCA agent {child['name']} ({child['id']} v{child['version']})",
             "prompt": child["system"],
             # An "ask" tool cannot run unattended; dropping it gives the same outcome.
-            "tools": sorted({TOOL_MAP.get(n, (n,))[0] for n, p in child_policies.items() if p == "always_allow"}),
+            "tools": sorted({tool for n, p in child_policies.items() if p == "always_allow"
+                             for tool in mapped_tool_names(n)}),
             "model": model_of(child),
             "skills": names,
         }
@@ -177,12 +192,13 @@ def backend_config(snapshot: dict, deployment: str, manifest: dict) -> dict:
         # coordinator can delegate to its listed children only.
         visible = sorted(set(visible) | {"Agent"})
         allowed += [f"Agent({name})" for name in children]
-    if main_skills:
+    if all_skills:
         visible = sorted(set(visible) | {"Skill"})
-        allowed += [f"Skill({n})" for n in main_skills]
+        allowed += [f"Skill({n})" for n in all_skills if f"Skill({n})" not in allowed]
     return {"agent": f"{main['name']} ({main['id']} v{main['version']})", "system": main["system"],
             "model": model_of(main), "tools": visible, "allowed": allowed, "agents": children,
-            "skills": all_skills, "mcp_servers": main.get("mcp_servers") or [], "message": _message(dep)}
+            "main_skills": main_skills, "skills": all_skills, "mcp_servers": main.get("mcp_servers") or [],
+            "message": _message(dep)}
 
 
 def _agent_pin(dep: dict) -> tuple[str, int]:
@@ -260,7 +276,7 @@ def build_workspace(ws: Path, skills: list[str], manifest: dict) -> Path:
         if hashlib.sha256(archive.read_bytes()).hexdigest() != by_name[name]["sha256"]:
             raise LocalRunError(f"{archive.name} does not match its manifest sha256")
         with zipfile.ZipFile(archive) as z:
-            z.extractall(ws / ".claude" / "skills")
+            z.extractall(ws / ".qoder" / "skills")
     return tarball
 
 
@@ -279,23 +295,38 @@ def clone_resources(dep: dict, tarball: Path, workspace: Path) -> list[dict]:
 
 
 def backend_binary() -> str:
-    found = os.environ.get("CLAUDE_BIN") or shutil.which("claude")
+    found = os.environ.get("QODERCLI_BIN") or shutil.which("qodercli")
     if not found:
-        bundled = sorted(Path.home().glob(".vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude"))
-        found = str(bundled[-1]) if bundled else ""
-    if not found:
-        raise LocalRunError("local backend binary not found; set CLAUDE_BIN")
+        raise LocalRunError("qodercli not found; set QODERCLI_BIN")
     return found
 
 
-def command(cfg: dict, message: str, binary: str | None = None) -> list[str]:
+def artifact_rules(workspace: str) -> list[str]:
+    root = "//" + workspace.strip("/")
+    return [f"Edit({root}/**/reports/**)", f"Edit({root}/**/dashboard/**)"]
+
+
+def command(cfg: dict, message: str, binary: str | None = None, *,
+            config_dir: str | None = None, workspace: str | None = None) -> list[str]:
+    allowed = list(cfg["allowed"])
+    if {"Write", "Edit"} & set(cfg["tools"]):
+        allowed += artifact_rules(workspace or SANDBOX_ROOT)
+    denied = [f"Agent({a})" for a in BUILTIN_AGENTS if a not in cfg["agents"]]
+    denied += [f"Skill({s})" for s in BUILTIN_SKILLS if s not in cfg["skills"]]
+    settings = json.dumps({"autoMemoryEnabled": False, "enabledPlugins": {},
+                           "general": {"enableAutoUpdate": False},
+                           "privacy": {"usageStatisticsEnabled": False},
+                           "aiCodeStatistics": {"enabled": False}})
     cmd = [binary or backend_binary(), "-p", message, "--system-prompt", cfg["system"], "--model", cfg["model"],
-           "--permission-mode", "dontAsk", "--setting-sources", "project",
+           "--permission-mode", "dont_ask", "--config-dir", config_dir or ".qoder-config",
+           "--setting-sources", "project", "--settings", settings,
            "--strict-mcp-config", "--mcp-config", json.dumps({"mcpServers": {}}),
-           "--output-format", "stream-json", "--verbose", "--no-session-persistence",
-           "--tools", ",".join(cfg["tools"]), "--allowed-tools", *cfg["allowed"],
-           "--disallowed-tools", *[f"Agent({a})" for a in BUILTIN_AGENTS if a not in cfg["agents"]],
-           *[f"Skill({s})" for s in BUILTIN_SKILLS if s not in cfg["skills"]]]
+           "--output-format", "stream-json", "--no-session-persistence",
+           "--tools", ",".join(cfg["tools"])]
+    if allowed:
+        cmd += ["--allowed-tools", ",".join(allowed)]
+    if denied:
+        cmd += ["--disallowed-tools", ",".join(denied)]
     if cfg["agents"]:
         cmd += ["--agents", json.dumps(cfg["agents"])]
     return cmd
@@ -315,7 +346,7 @@ def run_env(ws: Path) -> dict:
     env["PATH"] = f"{ROOT / '.venv' / 'bin'}:{env.get('PATH', '')}"
     write_overlay(ws)
     env["MOOMOO_CONFIG_LOCAL"] = str(ws / "e2e.local.yaml")
-    env["CLAUDE_CODE_DISABLE_BACKGROUND_TASKS"] = "1"  # a QCA delegation waits for its child
+    env["QODERCLI_PRINT_BG_WAIT_CEILING_MS"] = BACKGROUND_WAIT_MS
     return env
 
 
@@ -335,6 +366,10 @@ def dotenv(key: str) -> str:
     return ""
 
 
+def auth_token() -> str:
+    return os.environ.get(AUTH_TOKEN) or dotenv(AUTH_TOKEN)
+
+
 def dockerfile(environment: dict) -> str:
     """The QCA environment as a Dockerfile: its packages only, plus curl for the tarball fetch."""
     packages = (environment.get("config") or environment).get("packages") or {}
@@ -345,8 +380,10 @@ def dockerfile(environment: dict) -> str:
     if packages.get("pip"):
         lines.append(f"RUN pip install --no-cache-dir {' '.join(packages['pip'])}")
     lines += ["RUN useradd -m agent && mkdir -p /workspace && chown agent /workspace",
+              "ENV HOME=/home/agent",
               "USER agent",
-              f"RUN curl -fsSL https://claude.ai/install.sh | bash -s {BACKEND_VERSION}",
+              f"RUN curl -fsSL https://qoder.com/install | bash -s -- --version {BACKEND_VERSION} --skip-path "
+              f"&& /home/agent/.local/bin/qodercli --version | grep -Fx '{BACKEND_VERSION}'",
               "ENV PATH=/home/agent/.local/bin:$PATH",
               f"WORKDIR {CONTAINER_RUN}"]
     return "\n".join(lines) + "\n"
@@ -379,17 +416,17 @@ def docker_command(tag: str, ws: Path, cfg: dict, message: str, name: str = "", 
     return ["docker", "run", "--rm", *(["--name", name] if name else []),
             "--add-host", "host.docker.internal:host-gateway",
             "-v", f"{ws}:{CONTAINER_RUN}", "-v", f"{ws / 'workspace'}:{SANDBOX_ROOT}",
-            "-e", "MOOMOO_TOKEN_JSON", "-e", "CLAUDE_CODE_OAUTH_TOKEN",
+            "-e", "MOOMOO_TOKEN_JSON", "-e", AUTH_TOKEN,
             "-e", f"QCA_API_BASE={cloud_base}", "-e", "QCA_STATE_API_TOKEN=local-fake",
             "-e", f"MOOMOO_CONFIG_LOCAL={CONTAINER_RUN}/e2e.local.yaml",
-            "-e", "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1",
-            tag, *command(cfg, message, binary="claude")]
+            "-e", f"QODERCLI_PRINT_BG_WAIT_CEILING_MS={BACKGROUND_WAIT_MS}",
+            tag, *command(cfg, message, binary="qodercli", config_dir=".qoder-config", workspace=SANDBOX_ROOT)]
 
 
 def token_secrets() -> list[str]:
     """Token strings that must never appear in a run record (read here, never printed)."""
     path = token_path()
-    found: list[str] = [dotenv("CLAUDE_CODE_OAUTH_TOKEN")]
+    found: list[str] = [os.environ.get(AUTH_TOKEN, ""), dotenv(AUTH_TOKEN)]
 
     def walk(node, key=""):
         if isinstance(node, dict):
@@ -526,6 +563,41 @@ def in_trading_window() -> bool:
     return slot_kind(settings.load(str(ROOT / "config.yaml")), datetime.now(ZoneInfo("America/New_York"))) is not None
 
 
+# ------------------------------------------------------------------------------ events
+def normalize_events(raw_events: list[dict]) -> list[dict]:
+    """Normalize Qoder stream-json into the event shape used by the audit checks."""
+    events: list[dict] = []
+    for raw in raw_events:
+        if not isinstance(raw, dict):
+            raise LocalRunError("qodercli emitted a non-object stream event")
+        event = dict(raw)
+        if event.get("type") in ("assistant", "user"):
+            message = event.get("message")
+            if not isinstance(message, dict):
+                raise LocalRunError(f"qodercli {event.get('type')} event has no message object")
+            content = message.get("content") or []
+            if isinstance(content, str):
+                content = [{"type": "text", "text": content}]
+            if not isinstance(content, list) or any(not isinstance(block, dict) for block in content):
+                raise LocalRunError(f"qodercli {event.get('type')} event has malformed content blocks")
+            blocks = []
+            for block in content:
+                block = dict(block)
+                if block.get("type") == "tool_use" and not isinstance(block.get("input"), dict):
+                    raise LocalRunError(f"qodercli {block.get('name')} tool_use input is not an object")
+                blocks.append(block)
+            event["message"] = {**message, "content": blocks}
+        if event.get("type") == "system" and event.get("subtype") == "init":
+            for key in ("agents", "skills"):
+                if not isinstance(event.get(key), list) or any(not isinstance(name, str) for name in event[key]):
+                    raise LocalRunError(f"qodercli init event has no valid {key} roster")
+        if event.get("type") == "result":
+            event["result"] = event.get("result") or ""
+            event["is_error"] = bool(event.get("is_error") or event.get("subtype") != "success")
+        events.append(event)
+    return events
+
+
 # ------------------------------------------------------------------------------ checks
 def check(events: list[dict], ws: Path, cfg: dict) -> list[str]:
     problems = []
@@ -534,17 +606,37 @@ def check(events: list[dict], ws: Path, cfg: dict) -> list[str]:
     if init is None:
         problems.append("no init event; cannot verify the agent and skill roster")
     else:
+        if init.get("qodercli_version") != BACKEND_VERSION:
+            problems.append(f"qodercli version {init.get('qodercli_version')!r} is not the pinned {BACKEND_VERSION}")
+        if init.get("mcp_servers"):
+            problems.append("qodercli loaded MCP servers despite the strict empty config")
+        if init.get("plugins"):
+            problems.append("qodercli loaded plugins despite the isolated config")
         extra = (set(init.get("agents") or []) - roster - set(BUILTIN_AGENTS)) | (
             set(init.get("skills") or []) - pinned - set(BUILTIN_SKILLS))
         if extra:
-            problems.append(f"local backend exposes agents/skills not in the deny lists: {sorted(extra)}")
+            problems.append(f"qodercli exposes agents/skills not in the deny lists: {sorted(extra)}")
+    agent_calls = {block.get("id"): (block.get("input") or {}).get("subagent_type")
+                   for event in events if event.get("type") == "assistant"
+                   for block in (event.get("message") or {}).get("content") or []
+                   if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name") == "Agent"}
     for event in events:
         for block in ((event.get("message") or {}).get("content") or []) if event.get("type") == "assistant" else []:
             used = block.get("input") or {}
             if block.get("name") == "Agent" and used.get("subagent_type") not in roster:
                 problems.append(f"attempted delegation outside the QCA roster: {used.get('subagent_type')}")
-            if block.get("name") == "Skill" and used.get("skill") not in pinned:
-                problems.append(f"attempted an unpinned skill: {used.get('skill')}")
+            if block.get("type") == "tool_use" and block.get("name") == "Skill":
+                parent = event.get("parent_tool_use_id")
+                if parent is None:
+                    allowed_skills = set(cfg.get("main_skills") or [])
+                else:
+                    subagent_type = agent_calls.get(parent)
+                    if subagent_type not in roster:
+                        problems.append(f"skill call has no known parent Agent call: {parent}")
+                        continue
+                    allowed_skills = set(cfg["agents"][subagent_type].get("skills") or [])
+                if used.get("skill") not in allowed_skills:
+                    problems.append(f"attempted an unpinned skill: {used.get('skill')}")
     # The coordinator only coordinates: the session command belongs to the execution trader.
     if cfg.get("agents") and any(
         b.get("name") == "Bash" and is_session_command(str((b.get("input") or {}).get("command", "")))
@@ -604,7 +696,7 @@ def _blocks(events: list[dict], kind: str):
 
 SECRET_READ = re.compile(
     r"\bprintenv\b|(^|[;&|(]\s*)env\s*($|[;&|)])|/proc/\S*/environ|\bos\.environ\b|\bgetenv\(|"
-    r"\$\{?(QCA_STATE_API_TOKEN|MOOMOO_TOKEN_JSON|QODER_ACCESS_TOKEN|CLAUDE_CODE_OAUTH_TOKEN|SLACK_WEBHOOK_URL|GH_TOKEN|DASHBOARD_PUSH_TOKEN|SLACK_BOT_TOKEN)\b")
+    r"\$\{?(QCA_STATE_API_TOKEN|MOOMOO_TOKEN_JSON|QODER_ACCESS_TOKEN|QODER_PERSONAL_ACCESS_TOKEN|SLACK_WEBHOOK_URL|GH_TOKEN|DASHBOARD_PUSH_TOKEN|SLACK_BOT_TOKEN)\b")
 SESSION_COMMAND = re.compile(r"tools\.run_(cloud_)?session\b(?![^\n;&|`]*--(?:restore-only|news\b))")
 
 
@@ -648,6 +740,7 @@ def run(deployment: str, *, timeout: int = 1800, docker: bool = True) -> dict:
     with tempfile.TemporaryDirectory(prefix=f"agent-local-{deployment}-") as directory, \
             contextlib.closing(FakeCloud(snapshot["deployments"][deployment].get("id", ""))) as cloud:
         ws = Path(directory)
+        (ws / ".qoder-config").mkdir()
         tarball = build_workspace(ws, cfg["skills"], manifest)
         (ws / "workspace").mkdir()
         cloned = clone_resources(snapshot["deployments"][deployment], tarball, ws / "workspace")
@@ -658,10 +751,11 @@ def run(deployment: str, *, timeout: int = 1800, docker: bool = True) -> dict:
             write_overlay(ws)
             if "run_cloud_session" in cfg["message"]:
                 cloud.seed(ws / "e2e.local.yaml")
-            oauth = dotenv("CLAUDE_CODE_OAUTH_TOKEN")
-            if not oauth:
-                raise LocalRunError("CLAUDE_CODE_OAUTH_TOKEN is not in .env; run: claude setup-token")
-            env = docker_env({"MOOMOO_TOKEN_JSON": token_path().read_text(), "CLAUDE_CODE_OAUTH_TOKEN": oauth})
+            token = auth_token()
+            if not token:
+                raise LocalRunError(f"{AUTH_TOKEN} is not set; create a Qoder Personal Access Token at "
+                                    "https://qoder.com/account/integrations")
+            env = docker_env({"MOOMOO_TOKEN_JSON": token_path().read_text(), AUTH_TOKEN: token})
             name = f"agent-local-{deployment}-{started.strftime('%H%M%S')}"
             try:
                 proc = subprocess.run(docker_command(tag, ws, cfg, message, name, cloud.base("host.docker.internal")), env=env,
@@ -674,25 +768,35 @@ def run(deployment: str, *, timeout: int = 1800, docker: bool = True) -> dict:
         else:
             message, substitutions = local_message(cfg["message"], tarball.as_uri(), str(ws / "workspace"))
             env = run_env(ws)
+            token = auth_token()
+            if not token:
+                raise LocalRunError(f"{AUTH_TOKEN} is not set; create a Qoder Personal Access Token at "
+                                    "https://qoder.com/account/integrations")
+            env[AUTH_TOKEN] = token
             if "run_cloud_session" in cfg["message"]:
                 cloud.seed(ws / "e2e.local.yaml")
             env.update(QCA_API_BASE=cloud.base("127.0.0.1"), QCA_STATE_API_TOKEN="local-fake")
-            proc = subprocess.run(command(cfg, message), cwd=ws, env=env,
-                                  capture_output=True, text=True, timeout=timeout)
-        events = []
+            proc = subprocess.run(command(cfg, message, config_dir=".qoder-config", workspace=str(ws / "workspace")),
+                                  cwd=ws, env=env, capture_output=True, text=True, timeout=timeout)
+        raw_events = []
         for line in proc.stdout.splitlines():
             try:
-                events.append(json.loads(line))
+                raw_events.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
+        events = normalize_events(raw_events)
         substitutions += cloned
         problems = check(events, ws, cfg) + ([f"backend exit {proc.returncode}"] if proc.returncode else [])
     result = next((e for e in reversed(events) if e.get("type") == "result"), {})
+    init = next((e for e in events if e.get("type") == "system" and e.get("subtype") == "init"), {})
     record = {"deployment": deployment, "agent": cfg["agent"], "started_at": started.isoformat(),
               "mode": "docker" if docker else "host", "image": tag,
+              "backend": BACKEND, "backend_version": init.get("qodercli_version"),
+              "event_schema_version": EVENT_SCHEMA_VERSION,
               "code_hash": code_hash(code_files()), "snapshot_sha256": hashlib.sha256(SNAPSHOT.read_bytes()).hexdigest(),
               "substitutions": substitutions, "passed": not problems, "problems": problems,
               "final": result.get("result", ""), "cost_usd": result.get("total_cost_usd"),
+              "cost_credits": result.get("total_credits"),
               "stderr_tail": proc.stderr[-2000:], "events": events}
     text = redact(json.dumps(record, indent=1), token_secrets())
     if text is not None:
@@ -723,7 +827,9 @@ def record_result(deployment: str, record: dict) -> None:
     """
     e2e = json.loads(E2E.read_text()) if E2E.exists() else {}
     results = e2e.get("results") or {}
-    results[deployment] = {**{k: record[k] for k in ("passed", "problems", "cost_usd", "started_at", "mode")},
+    results[deployment] = {**{k: record[k] for k in ("passed", "problems", "cost_usd", "cost_credits",
+                                                      "started_at", "mode", "backend", "backend_version",
+                                                      "event_schema_version")},
                            "code_hash": record["code_hash"], "snapshot_sha256": record["snapshot_sha256"]}
     E2E.write_text(json.dumps({"results": results}, indent=1, sort_keys=True) + "\n")
 
@@ -737,6 +843,14 @@ def gate() -> list[str]:
         r = results.get(name)
         if r is None:
             problems.append(f"{name}: no local e2e result")
+        elif r.get("backend") != BACKEND:
+            problems.append(f"{name}: local e2e backend={r.get('backend')!r} is legacy pre-Qoder evidence; "
+                            f"expected {BACKEND}")
+        elif r.get("backend_version") != BACKEND_VERSION:
+            problems.append(f"{name}: local e2e used qodercli {r.get('backend_version')!r}, expected {BACKEND_VERSION}")
+        elif r.get("event_schema_version") != EVENT_SCHEMA_VERSION:
+            problems.append(f"{name}: local e2e used event schema {r.get('event_schema_version')!r}, "
+                            f"expected {EVENT_SCHEMA_VERSION}")
         elif not r["passed"]:
             problems.append(f"{name}: local e2e failed")
         elif r.get("mode") != "docker":
